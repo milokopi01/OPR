@@ -5,7 +5,7 @@
     <script>const GROQ_API_KEY = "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"; const GROQ_MODEL = "openai/gpt-oss-120b";</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#065f46">
-    <title>OPR Digital Pro — Auto-Design AI (Mesra Telefon • Groq gpt-oss-120b)</title>
+    <title>OPR Digital Pro — Auto-Design AI (Mesra Telefon)</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -427,18 +427,18 @@
                     <textarea id="input-nota" rows="3" placeholder="Contoh: Latihan kebakaran bersama Balai Bomba Kamunting pada 18 Jun 2026 jam 10.00 pagi di padang sekolah melibatkan semua guru dan murid..." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15 outline-none resize-none transition"></textarea>
                 </div>
 
-                <!-- Status AI Groq (Mesra Telefon) -->
+                <!-- Status AI (Mesra Telefon) -->
                 <div id="groq-box" class="rounded-xl p-3 border border-emerald-200 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span class="flex items-center gap-2 font-bold text-emerald-900 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-                        <span class="truncate">Groq AI &bull; <span id="groq-model-label">openai/gpt-oss-120b</span></span>
-                        <span id="groq-status" class="font-semibold text-emerald-700">Sedia</span>
+                        <span>AI sedia membantu.</span>
+                        <span id="groq-status" class="hidden">Sedia</span>
                     </span>
                     <span class="flex items-center gap-1.5 shrink-0">
                         <button type="button" onclick="testGroqConnection()" class="px-2.5 py-2 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-bold cursor-pointer">Uji Sambungan</button>
                         <button type="button" onclick="openGroqModal()" class="px-2.5 py-2 rounded-lg bg-emerald-700 text-white font-bold cursor-pointer">Tetapan AI</button>
                     </span>
-                    <p class="w-full text-[11px] leading-relaxed text-emerald-900/80">Semua teks OPR dijana AI Groq daripada catatan dan maklumat guru. Tiada ayat simpanan digunakan. Jika Groq gagal, tiada teks akan diisi &mdash; tekan Jana semula.</p>
+                    <p class="w-full text-[11px] leading-relaxed text-emerald-900/80">Tekan Jana untuk hasilkan OPR anda.</p>
                 </div>
 
                 <!-- Status Semasa Design (Auto Berubah vs Dikunci) -->
@@ -775,7 +775,7 @@
                 </button>
             </div>
 
-            <p class="text-xs text-slate-500">Maklumat sekolah dan logo tanpa latar belakang disimpan secara kekal dalam pelayar peranti anda.</p>
+            <p class="text-xs text-slate-500">Logo dan maklumat sekolah disimpan kekal dalam peranti ini &mdash; tidak hilang selagi tidak dipadam atau diubah.</p>
 
             <div class="space-y-3.5">
                 <div>
@@ -827,8 +827,17 @@
                 </div>
             </div>
 
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+                <p class="text-[11px] leading-relaxed text-emerald-900/80">Sandaran untuk pindah ke telefon lain, atau pulihkan jika data pelayar dipadam.</p>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="exportSchoolBackup()" class="px-3 py-2 text-xs font-bold bg-white border border-emerald-300 text-emerald-800 rounded-lg cursor-pointer">Eksport Sandaran</button>
+                    <button type="button" onclick="document.getElementById('school-backup-input').click()" class="px-3 py-2 text-xs font-bold bg-white border border-emerald-300 text-emerald-800 rounded-lg cursor-pointer">Import Sandaran</button>
+                    <input type="file" id="school-backup-input" accept="application/json,.json" class="hidden" onchange="handleSchoolBackupImport(event)">
+                </div>
+            </div>
+
             <div class="pt-2 flex justify-end gap-2">
-                <button onclick="closeSchoolModal()" class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
+                <button onclick="closeSchoolModal()" class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Tutup</button>
                 <button onclick="saveSchoolSettings()" class="px-4 py-2.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl cursor-pointer">Simpan Identiti</button>
             </div>
         </div>
@@ -842,19 +851,19 @@
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
                     <i data-lucide="sparkles" class="w-5 h-5 text-emerald-700"></i>
-                    <span>Tetapan AI Groq</span>
+                    <span>Tetapan AI</span>
                 </h3>
                 <button onclick="closeGroqModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <p class="text-xs text-slate-500 leading-relaxed">Kunci Groq disimpan dalam pelayar telefon ini sahaja. Model lalai <strong>gpt-oss-120b</strong>. Jangan kongsi fail ini secara awam kerana kunci ada di dalamnya.</p>
+            <p class="text-xs text-slate-500 leading-relaxed">Kunci AI disimpan dalam pelayar telefon ini sahaja. Jangan kongsi fail ini secara awam kerana kunci ada di dalamnya.</p>
             <div class="space-y-3.5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Kunci API Groq</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kunci API AI</label>
                     <input type="password" id="groq-key-input" placeholder="gsk_..." autocomplete="off" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
                     <button type="button" onclick="const el=document.getElementById('groq-key-input'); el.type = el.type==='password' ? 'text' : 'password';" class="mt-1 text-[11px] font-bold text-emerald-700 cursor-pointer">Tunjuk / Sembunyi Kunci</button>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Model Groq</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Model AI</label>
                     <input type="text" id="groq-model-input" placeholder="openai/gpt-oss-120b" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
                 </div>
                 <div id="groq-test-result" class="hidden text-xs font-semibold rounded-xl px-3 py-2.5"></div>
@@ -1195,7 +1204,7 @@
         // 3. INISIALISASI APLIKASI
         // =========================================================================
         window.addEventListener("DOMContentLoaded", async () => {
-            loadSavedSchoolSettings();
+            await loadSavedSchoolSettings();
             loadLockedFields();
             loadDesignSystemFromStorage();
 
@@ -1250,8 +1259,6 @@
             if (sheet) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
         }
         function updateGroqUI() {
-            const label = document.getElementById("groq-model-label");
-            if (label) label.textContent = getGroqModel();
             const st = document.getElementById("groq-status");
             if (st) st.textContent = getGroqKey() ? "Sedia" : "Kunci tiada";
         }
@@ -1277,7 +1284,7 @@
                 localStorage.setItem("opr_groq_model", m);
             } catch (e) {}
             updateGroqUI(); closeGroqModal();
-            showToast("Tetapan AI Groq disimpan dalam pelayar ini.", "success");
+            showToast("Tetapan AI disimpan dalam pelayar ini.", "success");
         }
         async function testGroqConnection() {
             const st = document.getElementById("groq-status");
@@ -1290,14 +1297,14 @@
                     body: JSON.stringify({ model: getGroqModel(), messages: [{ role: "user", content: "Jawab hanya: OK" }], max_completion_tokens: 300, max_tokens: 300, reasoning_effort: "low", include_reasoning: false, temperature: 0 })
                 });
                 const ok = res.ok;
-                const msg = ok ? "Sambungan Groq berjaya (" + getGroqModel() + ")." : "Groq gagal: HTTP " + res.status + ". Semak kunci / model.";
+                const msg = ok ? "Sambungan AI berjaya." : "AI gagal: HTTP " + res.status + ". Semak kunci / model.";
                 if (st) st.textContent = ok ? "Bersambung" : "Gagal";
                 if (box) { box.classList.remove("hidden"); box.textContent = msg; box.className = "text-xs font-semibold rounded-xl px-3 py-2.5 " + (ok ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-rose-50 text-rose-800 border border-rose-200"); }
                 showToast(msg, ok ? "success" : "error");
                 return ok;
             } catch (e) {
                 if (st) st.textContent = "Gagal";
-                showToast("Tidak dapat hubungi Groq. Semak internet.", "error");
+                showToast("Tidak dapat hubungi AI. Semak internet.", "error");
                 return false;
             }
         }
@@ -2514,6 +2521,7 @@
             if (schoolEl) {
                 schoolEl.addEventListener("input", () => {
                     state.oprData.schoolName = schoolEl.textContent.trim();
+                    schedulePersistSchool();
                 });
             }
 
@@ -3120,7 +3128,7 @@ Bilangan Poin Objektif Yang Diminta Guru: ${objCount}
 Bilangan Poin Ringkasan Aktiviti Yang Diminta Guru: ${aktCount}
 Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
 
-            // gpt-oss-120b ialah model teks sahaja: gambar TIDAK dihantar ke Groq.
+            // Model teks sahaja: gambar TIDAK dihantar ke AI.
             // Hanya bilangan gambar dimaklumkan supaya teks kekal muat dalam A4.
             const groqUserText = userPrompt + `\nGambar dimuat naik: ${activeUploadedPhotos.length} daripada ${state.targetPhotoCount} slot.`;
 
@@ -3157,10 +3165,10 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
             };
             const callGroqOnce = async (extraInstruction) => {
                 const groqKey = getGroqKey();
-                if (!groqKey) return { error: "Kunci Groq tiada. Masukkan kunci dalam Tetapan AI." };
+                if (!groqKey) return { error: "Kunci AI tiada. Masukkan kunci dalam Tetapan AI." };
                 const modelsToTry = [];
                 for (const m of [getGroqModel(), "openai/gpt-oss-20b"]) { if (m && !modelsToTry.includes(m)) modelsToTry.push(m); }
-                let lastError = "Groq gagal.";
+                let lastError = "AI gagal.";
                 for (const modelToTry of modelsToTry) {
                     const payload = {
                         model: modelToTry,
@@ -3192,13 +3200,13 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                     if (!response || !response.ok) {
                         let detail = "";
                         try { const ej = JSON.parse(responseText || "{}"); detail = ej?.error?.message || ej?.error?.code || ""; } catch (err) {}
-                        lastError = "Groq gagal (HTTP " + (response ? response.status : "tiada respons") + (detail ? ": " + String(detail).slice(0, 200) : "") + ") model " + modelToTry + ".";
+                        lastError = "AI gagal (HTTP " + (response ? response.status : "tiada respons") + (detail ? ": " + String(detail).slice(0, 200) : "") + ").";
                         if (response && response.status === 404) continue;
                         return { error: lastError };
                     }
                     const result = await response.json();
                     let rawText = String(result?.choices?.[0]?.message?.content || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-                    if (!rawText) return { error: "Groq beri jawapan kosong (model " + modelToTry + ")." };
+                    if (!rawText) return { error: "AI beri jawapan kosong." };
                     let parsed = null;
                     try { parsed = JSON.parse(rawText); } catch (err) { const a = rawText.indexOf("{"), b = rawText.lastIndexOf("}"); if (a !== -1 && b > a) { try { parsed = JSON.parse(rawText.slice(a, b + 1)); } catch (err2) { return { error: "Jawapan AI bukan JSON yang sah." }; } } else return { error: "Jawapan AI bukan JSON yang sah." }; }
                     parsed = normalizeGroqData(parsed);
@@ -3208,7 +3216,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                     if (modelToTry !== getGroqModel()) {
                         const st2 = document.getElementById("groq-status");
                         if (st2) st2.textContent = "Guna model sandaran " + modelToTry;
-                        showToast("Model utama tidak dijumpai, app guna model sandaran " + modelToTry + ".", "info");
+                        showToast("Model utama tidak dijumpai, app guna model sandaran.", "info");
                     }
                     return { data: parsed };
                 }
@@ -3221,21 +3229,21 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 if (r1.data) {
                     generatedData = r1.data;
                 } else {
-                    groqError = r1.error || "Groq gagal.";
+                    groqError = r1.error || "AI gagal.";
                     const r2 = await callGroqOnce(" JAWAPAN TADI DITOLAK: " + groqError + " Jana semula. Tajuk, Objektif dan Ringkasan Aktiviti WAJIB diisi dari catatan guru - jangan kosongkan ketiga-tiganya. Hanya Tarikh, Masa, Tempat dan Sasaran sahaja boleh kosong jika tiada dalam catatan.");
                     if (r2.data) generatedData = r2.data; else groqError = r2.error || groqError;
                 }
             } catch (err) {
-                groqError = "Tidak dapat hubungi Groq. Semak internet dan kunci.";
-                console.warn("Groq ralat:", err);
+                groqError = "Tidak dapat hubungi AI. Semak internet dan kunci.";
+                console.warn("AI ralat:", err);
             }
             if (!generatedData) {
                 const st = document.getElementById("groq-status");
-                if (st) st.textContent = "Groq gagal";
+                if (st) st.textContent = "AI gagal";
                 btn.disabled = false;
                 btn.innerHTML = originalHTML;
                 if (typeof lucide !== "undefined") lucide.createIcons();
-                showToast("AI Groq gagal: " + groqError + " Tiada teks diisi. Semak internet / kunci, kemudian tekan Jana semula.", "error");
+                showToast("AI gagal: " + groqError + " Tiada teks diisi. Semak internet / kunci, kemudian tekan Jana semula.", "error");
                 return;
             }
 
@@ -3299,21 +3307,139 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
         // =========================================================================
         // 10. TETAPAN IDENTITI SEKOLAH & AUTO BUANG LATAR LOGO (FLOOD-FILL)
         // =========================================================================
-        function loadSavedSchoolSettings() {
+        // Identiti sekolah disimpan KEKAL dalam IndexedDB (kuota besar, bukan localStorage 5MB),
+        // dengan localStorage sebagai sandaran. Auto-simpan setiap kali logo / maklumat diubah,
+        // jadi ia tidak hilang selagi pengguna tidak padam atau ubah sendiri.
+        function openSchoolDB() {
+            return new Promise((resolve, reject) => {
+                try {
+                    if (!window.indexedDB) return reject(new Error("Tiada IndexedDB"));
+                    const req = indexedDB.open("OPRAutoDesignSchoolDB", 1);
+                    req.onupgradeneeded = (ev) => {
+                        const db = ev.target.result;
+                        if (!db.objectStoreNames.contains("school")) db.createObjectStore("school", { keyPath: "id" });
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                } catch (err) { reject(err); }
+            });
+        }
+        function syncSchoolModalToState() {
+            const modal = document.getElementById("school-modal");
+            if (!modal || modal.classList.contains("hidden")) return;
+            const nameEl = document.getElementById("modal-school-name");
+            const authorEl = document.getElementById("modal-default-author");
+            if (nameEl && nameEl.value.trim()) state.oprData.schoolName = nameEl.value.trim().toUpperCase();
+            if (authorEl) state.defaultAuthor = authorEl.value.trim();
+        }
+        let schoolPersistTimer = null;
+        function schedulePersistSchool() {
+            clearTimeout(schoolPersistTimer);
+            schoolPersistTimer = setTimeout(() => { persistSchoolSettings().catch(() => {}); }, 500);
+        }
+        async function persistSchoolSettings() {
+            syncSchoolModalToState();
+            const tolEl = document.getElementById("bg-tolerance-slider");
+            const togEl = document.getElementById("toggle-remove-bg");
+            const data = {
+                id: "identity",
+                schoolName: state.oprData.schoolName,
+                logoDataUrl: state.logoDataUrl,
+                rawLogoDataUrl: rawUploadedLogoDataUrl || state.logoDataUrl,
+                defaultAuthor: state.defaultAuthor,
+                removeBg: togEl ? togEl.checked : true,
+                tolerance: tolEl ? (parseInt(tolEl.value, 10) || 38) : 38,
+                updatedAt: new Date().toISOString()
+            };
+            let dbOk = false;
             try {
-                const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SCHOOL));
-                if (saved) {
-                    state.oprData.schoolName = saved.schoolName || state.oprData.schoolName;
-                    state.logoDataUrl = saved.logoDataUrl || "";
-                    state.defaultAuthor = saved.defaultAuthor || "";
-                }
+                const db = await openSchoolDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction("school", "readwrite");
+                    tx.objectStore("school").put(data);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+                dbOk = true;
+            } catch (err) { console.warn("Simpan identiti (IndexedDB) gagal:", err); }
+            try { localStorage.setItem(STORAGE_KEYS.SCHOOL, JSON.stringify(data)); }
+            catch (err) { console.warn("Sandaran identiti (localStorage) gagal:", err); }
+            if (!dbOk) throw new Error("Simpan identiti gagal.");
+            return data;
+        }
+        async function loadSavedSchoolSettings() {
+            let saved = null;
+            try {
+                const db = await openSchoolDB();
+                saved = await new Promise((resolve, reject) => {
+                    const tx = db.transaction("school", "readonly");
+                    const req = tx.objectStore("school").get("identity");
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
             } catch (e) {}
+            let fromLocal = false;
+            if (!saved) {
+                try { saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SCHOOL)); } catch (e) {}
+                if (saved) fromLocal = true;
+            }
+            if (saved) {
+                state.oprData.schoolName = saved.schoolName || state.oprData.schoolName;
+                state.logoDataUrl = saved.logoDataUrl || "";
+                state.defaultAuthor = saved.defaultAuthor || "";
+                rawUploadedLogoDataUrl = saved.rawLogoDataUrl || saved.logoDataUrl || "";
+                const togEl = document.getElementById("toggle-remove-bg");
+                const tolEl = document.getElementById("bg-tolerance-slider");
+                const tolVal = document.getElementById("tolerance-value");
+                if (togEl && saved.removeBg !== undefined) togEl.checked = !!saved.removeBg;
+                if (tolEl && saved.tolerance) { tolEl.value = saved.tolerance; if (tolVal) tolVal.textContent = saved.tolerance; }
+                if (fromLocal) { try { await persistSchoolSettings(); } catch (e) {} }
+            }
 
             if (state.defaultAuthor && !state.lockedFields.penyedia && !state.oprData.penyedia) {
                 state.oprData.penyedia = state.defaultAuthor;
                 const penyediaInput = document.getElementById("input-penyedia");
                 if (penyediaInput) penyediaInput.value = state.defaultAuthor;
             }
+        }
+        function exportSchoolBackup() {
+            syncSchoolModalToState();
+            const tolEl = document.getElementById("bg-tolerance-slider");
+            const togEl = document.getElementById("toggle-remove-bg");
+            const data = {
+                app: "OPR Digital Pro", type: "school-identity", version: 1,
+                exportedAt: new Date().toISOString(),
+                schoolName: state.oprData.schoolName,
+                defaultAuthor: state.defaultAuthor,
+                logoDataUrl: state.logoDataUrl,
+                rawLogoDataUrl: rawUploadedLogoDataUrl || state.logoDataUrl,
+                removeBg: togEl ? togEl.checked : true,
+                tolerance: tolEl ? (parseInt(tolEl.value, 10) || 38) : 38
+            };
+            const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "sandaran-identiti-sekolah.json";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            showToast("Sandaran identiti sekolah dimuat turun.", "success");
+        }
+        async function handleSchoolBackupImport(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            try {
+                const data = JSON.parse(await file.text());
+                if (!data || (data.type !== "school-identity" && !data.schoolName && !data.logoDataUrl)) throw new Error("Fail bukan sandaran identiti sekolah.");
+                if (data.schoolName) state.oprData.schoolName = String(data.schoolName).toUpperCase();
+                state.defaultAuthor = data.defaultAuthor || "";
+                state.logoDataUrl = data.logoDataUrl || "";
+                rawUploadedLogoDataUrl = data.rawLogoDataUrl || state.logoDataUrl;
+                await persistSchoolSettings();
+                renderA4Template();
+                openSchoolModal();
+                showToast("Sandaran identiti sekolah dipulihkan.", "success");
+            } catch (err) { showToast("Fail sandaran tidak sah.", "error"); }
+            event.target.value = "";
         }
 
         function openSchoolModal() {
@@ -3340,6 +3466,8 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
         }
 
         function closeSchoolModal() {
+            syncSchoolModalToState();
+            schedulePersistSchool();
             const modal = document.getElementById("school-modal");
             modal.classList.add("hidden");
             modal.classList.remove("flex");
@@ -3389,6 +3517,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 if (!shouldRemove) {
                     state.logoDataUrl = canvas.toDataURL("image/png");
                     document.getElementById("modal-logo-preview").innerHTML = `<img src="${state.logoDataUrl}" class="max-w-full max-h-full object-contain">`;
+                    schedulePersistSchool();
                     return;
                 }
 
@@ -3445,6 +3574,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 ctx.putImageData(imgData, 0, 0);
                 state.logoDataUrl = canvas.toDataURL("image/png");
                 document.getElementById("modal-logo-preview").innerHTML = `<img src="${state.logoDataUrl}" class="max-w-full max-h-full object-contain">`;
+                schedulePersistSchool();
             };
             img.src = rawUploadedLogoDataUrl;
         }
@@ -3452,22 +3582,22 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
         function removeLogo() {
             state.logoDataUrl = "";
             rawUploadedLogoDataUrl = "";
+            persistSchoolSettings().catch(() => {});
             document.getElementById("bg-remover-controls").classList.add("hidden");
             document.getElementById("modal-logo-preview").innerHTML = `<i data-lucide="image" class="w-6 h-6 text-slate-400"></i>`;
             if (typeof lucide !== "undefined") lucide.createIcons();
         }
 
-        function saveSchoolSettings() {
+        async function saveSchoolSettings() {
             state.oprData.schoolName = (document.getElementById("modal-school-name").value.trim() || "KOD | NAMA SEKOLAH").toUpperCase();
             state.defaultAuthor = document.getElementById("modal-default-author").value.trim();
 
             try {
-                localStorage.setItem(STORAGE_KEYS.SCHOOL, JSON.stringify({
-                    schoolName: state.oprData.schoolName,
-                    logoDataUrl: state.logoDataUrl,
-                    defaultAuthor: state.defaultAuthor
-                }));
-            } catch (e) {}
+                await persistSchoolSettings();
+            } catch (e) {
+                showToast("Gagal menyimpan identiti sekolah. Cuba lagi.", "error");
+                return;
+            }
 
             if (state.defaultAuthor && !state.lockedFields.penyedia && !document.getElementById("input-penyedia").value.trim()) {
                 state.oprData.penyedia = state.defaultAuthor;
