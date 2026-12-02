@@ -3085,41 +3085,66 @@
                 addDesignToHistory(nextDesign, true);
             }
 
-            // 2. JANA KANDUNGAN TEKS OPR MENGGUNAKAN GROQ AI (gpt-oss-120b)
-            // AI MESTI baca dulu semua maklumat guru di bawah. Tiada ayat simpanan / templat dalam kod digunakan.
+            // 2. JANA KANDUNGAN TEKS OPR MENGGUNAKAN GROQ AI (openai/gpt-oss-120b)
+            // CATATAN SAHAJA SUDAH CUKUP. Medan lain bonus sahaja - hantar hanya yang diisi guru.
             const penyediaTyped = document.getElementById("input-penyedia").value.trim();
             const sekolahNama = state.oprData.schoolName || "";
-            const fieldLine = (label, key, typed) => {
-                if (state.lockedFields[key]) return `${label} (DIKUNCI GURU - JANGAN UBAH): ${state.lockedValues[key] || typed || "(KOSONG)"}`;
-                return typed ? `${label} (DIISI GURU): ${typed}` : `${label}: (KOSONG - tiada maklumat guru)`;
+            const filledLines = [];
+            const addFilled = (label, key, typed) => {
+                const v = state.lockedFields[key] ? (state.lockedValues[key] || typed) : typed;
+                if (v && String(v).trim()) filledLines.push(`${label}: ${String(v).trim()}${state.lockedFields[key] ? " (DIKUNCI GURU - JANGAN UBAH)" : ""}`);
             };
+            addFilled("Tajuk", "tajuk", tajukTyped);
+            addFilled("Tarikh", "tarikh", tarikhTyped);
+            addFilled("Masa", "masa", masaTyped);
+            addFilled("Tempat", "tempat", tempatTyped);
+            addFilled("Sasaran", "sasaran", sasaranTyped);
+            if (penyediaTyped || state.defaultAuthor) filledLines.push(`Disediakan Oleh: ${penyediaTyped || state.defaultAuthor}`);
+            if (sekolahNama) filledLines.push(`Nama Sekolah: ${sekolahNama}`);
             const systemPrompt = `Anda ialah Setiausaha Program Sekolah di Malaysia yang pakar menyediakan One Page Report (OPR) rasmi Kementerian Pendidikan Malaysia (KPM) dalam Bahasa Melayu Malaysia yang gramatis, padat dan profesional.
-PERATURAN PALING PENTING - BACA DULU, BARU TULIS:
-1. Baca dan guna HANYA maklumat dalam Catatan Guru dan medan yang diisi guru di bawah. Jangan tambah fakta baharu.
-2. Jangan reka tarikh, masa, tempat, nama penceramah atau agensi, bilangan peserta, atau apa-apa fakta program yang tidak disebut guru. Jika maklumat itu tiada, letak "" (rentetan kosong) untuk medan itu - jangan isi tarikh atau tempat contoh.
-3. Tajuk, Objektif dan Ringkasan Aktiviti mesti ditulis khusus berdasarkan isi sebenar catatan guru - aktiviti, pihak terlibat, dan apa yang berlaku dalam program itu. Jangan guna ayat generik yang boleh dipakai untuk mana-mana program.
-4. Hasilkan tepat ${objCount} poin Objektif (1 ayat padat setiap satu) dan tepat ${aktCount} poin Ringkasan Aktiviti (jumlah keseluruhan sekitar 45 hingga 75 patah perkataan sahaja supaya muat sempurna pada 1 muka surat A4 bersama ${state.targetPhotoCount} keping gambar).
-5. Jika catatan guru sangat ringkas, kembangkan ayat daripada perkataan guru itu sendiri, tanpa menambah aktiviti atau fakta baharu.
-6. Catatan sahaja sudah cukup untuk jana OPR lengkap. Medan lain ialah bonus - jika ada, utamakan medan itu; jika tiada, jangan halang penjanaan dan jangan reka maklumatnya.`;
-            const userPrompt = `CATATAN GURU (baca dulu - ini sumber utama):
-${notaInput || "(Tiada catatan - guna medan di bawah sahaja)"}
+Baca Catatan Guru di bawah dahulu. Catatan itu sahaja sudah cukup untuk jana OPR lengkap - itu maklumat paling minima. Medan lain ialah bonus sahaja.
+WAJIB DIISI - jana dari catatan, jangan kosongkan:
+- tajuk: jana tajuk program rasmi dari catatan, walaupun medan Tajuk asal kosong.
+- objektif: tepat ${objCount} poin, 1 ayat padat setiap satu, khusus tentang program dalam catatan.
+- ringkasanAktiviti: tepat ${aktCount} poin, jumlah keseluruhan sekitar 45 hingga 75 patah perkataan sahaja supaya muat pada 1 muka surat A4 bersama ${state.targetPhotoCount} keping gambar.
+BOLEH KOSONG - ekstrak sahaja, jangan reka:
+- tarikh, masa, tempat, sasaran: ambil dari catatan atau medan guru jika ada. Jika tiada langsung, letak "" (rentetan kosong). Jangan isi tarikh, masa atau tempat contoh, dan jangan reka nama penceramah, agensi atau bilangan peserta.
+Jangan guna ayat generik yang boleh dipakai untuk mana-mana program. Jika catatan sangat ringkas, tulis objektif dan aktiviti umum yang berkaitan dengan jenis program itu, berdasarkan perkataan guru itu sendiri.`;
+            const userPrompt = `CATATAN GURU (sumber utama - cukup untuk jana OPR):
+${notaInput || "(Tiada catatan)"}
 
-MAKLUMAT LAIN YANG DIISI GURU (bonus - jika kosong, abaikan sahaja dan jana dari catatan):
-${fieldLine("Tajuk", "tajuk", tajukTyped)}
-${fieldLine("Tarikh", "tarikh", tarikhTyped)}
-${fieldLine("Masa", "masa", masaTyped)}
-${fieldLine("Tempat", "tempat", tempatTyped)}
-${fieldLine("Sasaran", "sasaran", sasaranTyped)}
-Disediakan Oleh (DIISI GURU): ${penyediaTyped || state.defaultAuthor || "(KOSONG)"}
-Nama Sekolah: ${sekolahNama || "(KOSONG)"}
+MAKLUMAT BONUS YANG DIISI GURU (jika ada - jika tiada, abaikan dan jana dari catatan sahaja):
+${filledLines.length ? filledLines.join("\n") : "(Tiada - jana semua dari catatan sahaja.)"}
+
 Bilangan Poin Objektif Yang Diminta Guru: ${objCount}
 Bilangan Poin Ringkasan Aktiviti Yang Diminta Guru: ${aktCount}
-Bilangan Slot Gambar Ditetapkan Guru: ${state.targetPhotoCount} gambar.`;
+Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
 
             // gpt-oss-120b ialah model teks sahaja: gambar TIDAK dihantar ke Groq.
             // Hanya bilangan gambar dimaklumkan supaya teks kekal muat dalam A4.
             const groqUserText = userPrompt + `\nGambar dimuat naik: ${activeUploadedPhotos.length} daripada ${state.targetPhotoCount} slot.`;
 
+            const normalizeGroqData = (raw) => {
+                if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+                const lower = {};
+                for (const k of Object.keys(raw)) lower[String(k).toLowerCase().replace(/[^a-z]/g, "")] = raw[k];
+                const pick = (...names) => { for (const n of names) { if (lower[n] !== undefined && lower[n] !== null) return lower[n]; } return undefined; };
+                const toText = (v) => (v === undefined || v === null) ? "" : String(v).trim();
+                const toList = (v) => {
+                    if (Array.isArray(v)) return v.map(x => String(x).trim()).filter(Boolean);
+                    if (typeof v === "string" && v.trim()) return v.split(/\n|\u2022|\d+\.\s/).map(x => String(x).trim()).filter(Boolean);
+                    return [];
+                };
+                return {
+                    tajuk: toText(pick("tajuk", "title", "namaprogram", "tajukprogram")),
+                    tarikh: toText(pick("tarikh", "date", "tanggal")),
+                    masa: toText(pick("masa", "time", "waktu")),
+                    tempat: toText(pick("tempat", "location", "lokasi")),
+                    sasaran: toText(pick("sasaran", "target", "peserta")),
+                    objektif: toList(pick("objektif", "objectives", "objektifprogram", "tujuan")),
+                    ringkasanAktiviti: toList(pick("ringkasanaktiviti", "ringkasan", "aktiviti", "activities"))
+                };
+            };
             const validateGroqData = (d) => {
                 if (!d || typeof d !== "object") return "Jawapan AI bukan objek JSON.";
                 if (!d.tajuk || typeof d.tajuk !== "string" || !d.tajuk.trim()) return "AI tidak beri tajuk.";
@@ -3175,7 +3200,9 @@ Bilangan Slot Gambar Ditetapkan Guru: ${state.targetPhotoCount} gambar.`;
                     let rawText = String(result?.choices?.[0]?.message?.content || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
                     if (!rawText) return { error: "Groq beri jawapan kosong (model " + modelToTry + ")." };
                     let parsed = null;
-                    try { parsed = JSON.parse(rawText); } catch (err) { return { error: "Jawapan AI bukan JSON yang sah." }; }
+                    try { parsed = JSON.parse(rawText); } catch (err) { const a = rawText.indexOf("{"), b = rawText.lastIndexOf("}"); if (a !== -1 && b > a) { try { parsed = JSON.parse(rawText.slice(a, b + 1)); } catch (err2) { return { error: "Jawapan AI bukan JSON yang sah." }; } } else return { error: "Jawapan AI bukan JSON yang sah." }; }
+                    parsed = normalizeGroqData(parsed);
+                    if (parsed && !parsed.tajuk && notaInput) { const firstPhrase = String(notaInput).split(/ pada | berte| jam |\.|,/i)[0].trim(); if (firstPhrase.length > 3) parsed.tajuk = firstPhrase.toUpperCase().slice(0, 80); }
                     const invalid = validateGroqData(parsed);
                     if (invalid) return { error: invalid };
                     if (modelToTry !== getGroqModel()) {
@@ -3195,7 +3222,7 @@ Bilangan Slot Gambar Ditetapkan Guru: ${state.targetPhotoCount} gambar.`;
                     generatedData = r1.data;
                 } else {
                     groqError = r1.error || "Groq gagal.";
-                    const r2 = await callGroqOnce(" JAWAPAN TADI DITOLAK: " + groqError + " Jana semula dengan tepat mengikut peraturan di atas, guna hanya maklumat guru.");
+                    const r2 = await callGroqOnce(" JAWAPAN TADI DITOLAK: " + groqError + " Jana semula. Tajuk, Objektif dan Ringkasan Aktiviti WAJIB diisi dari catatan guru - jangan kosongkan ketiga-tiganya. Hanya Tarikh, Masa, Tempat dan Sasaran sahaja boleh kosong jika tiada dalam catatan.");
                     if (r2.data) generatedData = r2.data; else groqError = r2.error || groqError;
                 }
             } catch (err) {
