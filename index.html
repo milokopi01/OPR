@@ -411,7 +411,7 @@
                         <button type="button" onclick="testGroqConnection()" class="px-2.5 py-2 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-bold cursor-pointer">Uji Sambungan</button>
                         <button type="button" onclick="openGroqModal()" class="px-2.5 py-2 rounded-lg bg-emerald-700 text-white font-bold cursor-pointer">Tetapan AI</button>
                     </span>
-                    <p class="w-full text-[11px] leading-relaxed text-emerald-900/80">Model teks sahaja &mdash; gambar tidak dihantar ke Groq. Jika Groq gagal, app guna penjana tempatan automatik.</p>
+                    <p class="w-full text-[11px] leading-relaxed text-emerald-900/80">Semua teks OPR dijana AI Groq daripada catatan dan maklumat guru. Tiada ayat simpanan digunakan. Jika Groq gagal, tiada teks akan diisi &mdash; tekan Jana semula.</p>
                 </div>
 
                 <!-- Status Semasa Design (Auto Berubah vs Dikunci) -->
@@ -2202,10 +2202,10 @@
                         <div class="px-8 -mt-3.5">
                             <div class="bg-white rounded-xl shadow-sm border border-slate-200/80 grid grid-cols-4 divide-x divide-slate-200 py-2 px-2">
                                 ${[
-                                    { icon: "calendar-days", label: "TARIKH", id: "tarikh", ph: "18 JUN 2026", val: d.tarikh },
-                                    { icon: "clock", label: "MASA", id: "masa", ph: "8.00 PG - 12.00 TGH", val: d.masa },
-                                    { icon: "map-pin", label: "TEMPAT", id: "tempat", ph: "DEWAN SEKOLAH", val: d.tempat },
-                                    { icon: "users", label: "SASARAN", id: "sasaran", ph: "SEMUA MURID", val: d.sasaran }
+                                    { icon: "calendar-days", label: "TARIKH", id: "tarikh", ph: "\u2014", val: d.tarikh },
+                                    { icon: "clock", label: "MASA", id: "masa", ph: "\u2014", val: d.masa },
+                                    { icon: "map-pin", label: "TEMPAT", id: "tempat", ph: "\u2014", val: d.tempat },
+                                    { icon: "users", label: "SASARAN", id: "sasaran", ph: "\u2014", val: d.sasaran }
                                 ].map(item => `
                                     <div class="px-2 flex flex-col min-w-0">
                                         <div class="flex items-center gap-1 text-[9.5px] font-extrabold uppercase tracking-wider" style="color:${palette.primary};">
@@ -2276,10 +2276,10 @@
 
                         <div class="grid grid-cols-4 gap-2">
                             ${[
-                                { label: "TARIKH", id: "tarikh", ph: "18 JUN 2026", val: d.tarikh },
-                                { label: "MASA", id: "masa", ph: "8.00 PG - 12.00 TGH", val: d.masa },
-                                { label: "TEMPAT", id: "tempat", ph: "PADANG SEKOLAH", val: d.tempat },
-                                { label: "SASARAN", id: "sasaran", ph: "SEMUA WARGA", val: d.sasaran }
+                                { label: "TARIKH", id: "tarikh", ph: "\u2014", val: d.tarikh },
+                                { label: "MASA", id: "masa", ph: "\u2014", val: d.masa },
+                                { label: "TEMPAT", id: "tempat", ph: "\u2014", val: d.tempat },
+                                { label: "SASARAN", id: "sasaran", ph: "\u2014", val: d.sasaran }
                             ].map(item => `
                                 <div class="rounded-lg px-2.5 py-1.5 border border-black/10" style="background:${palette.cardBg};">
                                     <div class="text-[9px] font-black uppercase tracking-wider" style="color:${palette.secondary};">${item.label}</div>
@@ -2345,10 +2345,10 @@
                         <!-- Jadual Formal 4 Lajur Nipis -->
                         <div class="grid grid-cols-4 border rounded-lg overflow-hidden divide-x" style="border-color:${palette.primary}; background:rgba(255,255,255,0.92);">
                             ${[
-                                { label: "TARIKH", id: "tarikh", ph: "18 JUN 2026", val: d.tarikh },
-                                { label: "MASA", id: "masa", ph: "10.00 PAGI", val: d.masa },
-                                { label: "TEMPAT", id: "tempat", ph: "PADANG SEKOLAH", val: d.tempat },
-                                { label: "SASARAN", id: "sasaran", ph: "SEMUA MURID", val: d.sasaran }
+                                { label: "TARIKH", id: "tarikh", ph: "\u2014", val: d.tarikh },
+                                { label: "MASA", id: "masa", ph: "\u2014", val: d.masa },
+                                { label: "TEMPAT", id: "tempat", ph: "\u2014", val: d.tempat },
+                                { label: "SASARAN", id: "sasaran", ph: "\u2014", val: d.sasaran }
                             ].map(item => `
                                 <div class="flex flex-col">
                                     <div class="text-[9px] font-extrabold text-white text-center py-0.5 uppercase tracking-wider" style="background:${palette.primary};">${item.label}</div>
@@ -2409,10 +2409,10 @@
                         <!-- Kapsul Terapung 4 Info Nipis -->
                         <div class="bg-white/95 rounded-xl py-2 px-3 shadow-sm border border-slate-200/70 grid grid-cols-4 gap-2">
                             ${[
-                                { icon: "calendar-days", label: "TARIKH", id: "tarikh", ph: "18 JUN 2026", val: d.tarikh },
-                                { icon: "clock", label: "MASA", id: "masa", ph: "10.00 PAGI", val: d.masa },
-                                { icon: "map-pin", label: "TEMPAT", id: "tempat", ph: "PADANG SEKOLAH", val: d.tempat },
-                                { icon: "users", label: "SASARAN", id: "sasaran", ph: "SEMUA MURID", val: d.sasaran }
+                                { icon: "calendar-days", label: "TARIKH", id: "tarikh", ph: "\u2014", val: d.tarikh },
+                                { icon: "clock", label: "MASA", id: "masa", ph: "\u2014", val: d.masa },
+                                { icon: "map-pin", label: "TEMPAT", id: "tempat", ph: "\u2014", val: d.tempat },
+                                { icon: "users", label: "SASARAN", id: "sasaran", ph: "\u2014", val: d.sasaran }
                             ].map(item => `
                                 <div class="flex items-start gap-1.5 min-w-0">
                                     <div class="w-6 h-6 rounded-md text-white flex items-center justify-center shrink-0 mt-0.5" style="background:${palette.secondary};">
@@ -3005,53 +3005,6 @@
         // =========================================================================
         // 9. LANGKAH 2: PENJANAAN OPR AI + AUTO-DESIGN BERUBAH-UBAH
         // =========================================================================
-        function buildSmartLocalFallbackOPR(nota, existing, objCount, aktCount) {
-            const cleanNota = nota.trim() || existing.tajuk || "Program Kecemerlangan Sekolah";
-
-            // Cuba ekstrak tarikh, masa, tempat & sasaran mudah daripada catatan guru
-            const dateMatch = cleanNota.match(/(\d{1,2}\s+(?:Januari|Februari|Mac|April|Mei|Jun|Julai|Ogos|September|Oktober|November|Disember|Jan|Feb|Apr|Jul|Ogo|Sep|Okt|Nov|Dis)\s+\d{4}(?:\s*\([A-Za-z]+\))?)/i);
-            const timeMatch = cleanNota.match(/(\d{1,2}[.:]\d{2}\s*(?:pagi|petang|tengah hari|malam|pg|ptg|tgh)(?:\s*(?:hingga|–|-)\s*\d{1,2}[.:]\d{2}\s*(?:pagi|petang|tengah hari|malam|pg|ptg|tgh))?)/i);
-            const placeMatch = cleanNota.match(/(?:bertempat di|di)\s+([^,.]+?)(?=\s+(?:melibatkan|pada|jam|bersama|untuk)|[,.]|$)/i);
-            const targetMatch = cleanNota.match(/(?:melibatkan|sasaran|untuk)\s+([^,.]+?)(?=[,.]|$)/i);
-
-            let guessedTitle = existing.tajuk;
-            if (!guessedTitle) {
-                const firstPhrase = cleanNota.split(/pada|bertempat|jam|\.|,/i)[0].trim();
-                guessedTitle = firstPhrase.length > 5 && firstPhrase.length <= 75
-                    ? firstPhrase.toUpperCase()
-                    : "PROGRAM PEMBANGUNAN & KECEMERLANGAN WARGA SEKOLAH";
-            }
-
-            const defaultObjectives = [
-                "Meningkatkan kefahaman, kesedaran dan kemahiran amali warga sekolah berkaitan pengisian program yang dijalankan.",
-                "Memupuk semangat kerjasama berpasukan, disiplin tinggi serta sahsiah terpuji dalam kalangan murid dan guru.",
-                "Memastikan prosedur pelaksanaan aktiviti mencapai standard keselamatan dan keberkesanan yang ditetapkan oleh pihak sekolah.",
-                "Menggalakkan penglibatan aktif serta interaksi positif antara warga sekolah bersama agensi dan komuniti setempat.",
-                "Menyediakan platform pembelajaran luar bilik darjah yang bermakna dan memberi impak menyeluruh kepada murid."
-            ];
-
-            const defaultActivities = [
-                `Program bermula dengan sesi pendaftaran dan taklimat ringkas kepada para peserta mengenai perjalanan aktiviti. Seterusnya, pengisian utama telah dilaksanakan dengan penuh tertib merangkumi penerangan serta latihan amali berdasarkan catatan program: ${cleanNota}.`,
-                "Semua peserta memberikan kerjasama dan komitmen yang amat memberangsangkan sepanjang sesi berlangsung di bawah seliaan jawatankuasa pelaksana.",
-                "Program diakhiri dengan sesi rumusan, refleksi keselamatan serta penyampaian penghargaan sebelum bersurai mengikut masa yang ditetapkan."
-            ];
-
-            return {
-                tajuk: guessedTitle,
-                tarikh: (existing.tarikh || (dateMatch ? dateMatch[1] : "18 JUN 2026 (KHAMIS)")).toUpperCase(),
-                masa: (existing.masa || (timeMatch ? timeMatch[1] : "8.00 PAGI – 12.00 TENGAH HARI")).toUpperCase(),
-                tempat: (existing.tempat || (placeMatch ? placeMatch[1] : "DATARAN / DEWAN SEKOLAH")).toUpperCase(),
-                sasaran: (existing.sasaran || (targetMatch ? targetMatch[1] : "SEMUA GURU DAN MURID")).toUpperCase(),
-                objektif: defaultObjectives.slice(0, objCount),
-                ringkasanAktiviti: aktCount === 1
-                    ? [`${defaultActivities[0]} ${defaultActivities[1]}`]
-                    : defaultActivities.concat([
-                        "Sesi soal jawab dan maklum balas turut diadakan bagi mengukuhkan kefahaman semua peserta.",
-                        "Dokumentasi bergambar dan penilaian impak program direkodkan oleh jawatankuasa bertugas."
-                    ]).slice(0, aktCount)
-            };
-        }
-
         async function generateOPRAndAutoDesign() {
             const btn = document.getElementById("btn-generate-ai");
             const originalHTML = btn.innerHTML;
@@ -3084,80 +3037,109 @@
             }
 
             // 2. JANA KANDUNGAN TEKS OPR MENGGUNAKAN GROQ AI (gpt-oss-120b)
+            // AI MESTI baca dulu semua maklumat guru di bawah. Tiada ayat simpanan / templat dalam kod digunakan.
+            const penyediaTyped = document.getElementById("input-penyedia").value.trim();
+            const sekolahNama = state.oprData.schoolName || "";
+            const fieldLine = (label, key, typed) => {
+                if (state.lockedFields[key]) return `${label} (DIKUNCI GURU - JANGAN UBAH): ${state.lockedValues[key] || typed || "(KOSONG)"}`;
+                return typed ? `${label} (DIISI GURU): ${typed}` : `${label}: (KOSONG - tiada maklumat guru)`;
+            };
             const systemPrompt = `Anda ialah Setiausaha Program Sekolah di Malaysia yang pakar menyediakan One Page Report (OPR) rasmi Kementerian Pendidikan Malaysia (KPM) dalam Bahasa Melayu Malaysia yang gramatis, padat dan profesional.
-Berdasarkan catatan pengguna (dan gambar jika ada), lengkapkan maklumat OPR.
-Hasilkan tepat ${objCount} poin Objektif yang jelas (1 ayat padat setiap satu) dan tepat ${aktCount} poin Ringkasan Aktiviti (jumlah keseluruhan sekitar 45 hingga 75 patah perkataan sahaja supaya muat sempurna pada 1 muka surat A4 bersama ${state.targetPhotoCount} keping gambar).`;
+PERATURAN PALING PENTING - BACA DULU, BARU TULIS:
+1. Baca dan guna HANYA maklumat dalam Catatan Guru dan medan yang diisi guru di bawah. Jangan tambah fakta baharu.
+2. Jangan reka tarikh, masa, tempat, nama penceramah atau agensi, bilangan peserta, atau apa-apa fakta program yang tidak disebut guru. Jika maklumat itu tiada, letak "" (rentetan kosong) untuk medan itu - jangan isi tarikh atau tempat contoh.
+3. Tajuk, Objektif dan Ringkasan Aktiviti mesti ditulis khusus berdasarkan isi sebenar catatan guru - aktiviti, pihak terlibat, dan apa yang berlaku dalam program itu. Jangan guna ayat generik yang boleh dipakai untuk mana-mana program.
+4. Hasilkan tepat ${objCount} poin Objektif (1 ayat padat setiap satu) dan tepat ${aktCount} poin Ringkasan Aktiviti (jumlah keseluruhan sekitar 45 hingga 75 patah perkataan sahaja supaya muat sempurna pada 1 muka surat A4 bersama ${state.targetPhotoCount} keping gambar).
+5. Jika catatan guru sangat ringkas, kembangkan ayat daripada perkataan guru itu sendiri, tanpa menambah aktiviti atau fakta baharu.`;
+            const userPrompt = `CATATAN GURU (baca dulu - ini sumber utama):
+${notaInput || "(Tiada catatan - guna medan di bawah sahaja)"}
 
-            const userPrompt = `Catatan Guru: ${notaInput || "Tiada catatan tambahan"}
-Tajuk Sedia Ada: ${state.lockedFields.tajuk ? state.lockedValues.tajuk : (tajukTyped || "(Sila jana tajuk program rasmi yang sesuai)")}
-Tarikh Sedia Ada: ${state.lockedFields.tarikh ? state.lockedValues.tarikh : (tarikhTyped || "(Ekstrak dari catatan atau cadangkan tarikh munasabah)")}
-Masa Sedia Ada: ${state.lockedFields.masa ? state.lockedValues.masa : (masaTyped || "(Ekstrak dari catatan atau cadangkan masa munasabah)")}
-Tempat Sedia Ada: ${state.lockedFields.tempat ? state.lockedValues.tempat : (tempatTyped || "(Ekstrak dari catatan atau cadangkan lokasi sekolah sesuai)")}
-Sasaran Sedia Ada: ${state.lockedFields.sasaran ? state.lockedValues.sasaran : (sasaranTyped || "(Ekstrak dari catatan atau cadangkan sasaran sesuai)")}
+MAKLUMAT LAIN YANG DIISI GURU:
+${fieldLine("Tajuk", "tajuk", tajukTyped)}
+${fieldLine("Tarikh", "tarikh", tarikhTyped)}
+${fieldLine("Masa", "masa", masaTyped)}
+${fieldLine("Tempat", "tempat", tempatTyped)}
+${fieldLine("Sasaran", "sasaran", sasaranTyped)}
+Disediakan Oleh (DIISI GURU): ${penyediaTyped || state.defaultAuthor || "(KOSONG)"}
+Nama Sekolah: ${sekolahNama || "(KOSONG)"}
+Bilangan Poin Objektif Yang Diminta Guru: ${objCount}
+Bilangan Poin Ringkasan Aktiviti Yang Diminta Guru: ${aktCount}
 Bilangan Slot Gambar Ditetapkan Guru: ${state.targetPhotoCount} gambar.`;
 
             // gpt-oss-120b ialah model teks sahaja: gambar TIDAK dihantar ke Groq.
             // Hanya bilangan gambar dimaklumkan supaya teks kekal muat dalam A4.
             const groqUserText = userPrompt + `\nGambar dimuat naik: ${activeUploadedPhotos.length} daripada ${state.targetPhotoCount} slot.`;
 
-            const payload = {
-                model: getGroqModel(),
-                temperature: 0.7,
-                max_tokens: 1200,
-                response_format: { type: "json_object" },
-                messages: [
-                    { role: "system", content: systemPrompt + " Balas HANYA dalam format JSON yang sah dengan kunci: tajuk, tarikh, masa, tempat, sasaran, objektif, ringkasanAktiviti. Tiada teks lain di luar JSON." },
-                    { role: "user", content: groqUserText }
-                ]
+            const validateGroqData = (d) => {
+                if (!d || typeof d !== "object") return "Jawapan AI bukan objek JSON.";
+                if (!d.tajuk || typeof d.tajuk !== "string" || !d.tajuk.trim()) return "AI tidak beri tajuk.";
+                if (!Array.isArray(d.objektif) || d.objektif.length !== objCount || d.objektif.some(x => !x || !String(x).trim())) return "AI tidak beri tepat " + objCount + " poin Objektif.";
+                if (!Array.isArray(d.ringkasanAktiviti) || d.ringkasanAktiviti.length !== aktCount || d.ringkasanAktiviti.some(x => !x || !String(x).trim())) return "AI tidak beri tepat " + aktCount + " poin Ringkasan Aktiviti.";
+                for (const k of ["tarikh", "masa", "tempat", "sasaran"]) {
+                    if (d[k] !== undefined && typeof d[k] !== "string") return "AI beri " + k + " dalam format salah.";
+                }
+                return null;
             };
-
-            let generatedData = null;
-
-            try {
-                const apiUrl = GROQ_API_URL;
-                let response = null;
-                const delays = [800, 1600];
+            const callGroqOnce = async (extraInstruction) => {
+                const payload = {
+                    model: getGroqModel(),
+                    temperature: 0.3,
+                    max_tokens: 1200,
+                    response_format: { type: "json_object" },
+                    messages: [
+                        { role: "system", content: systemPrompt + " Balas HANYA dalam format JSON yang sah dengan kunci: tajuk, tarikh, masa, tempat, sasaran, objektif, ringkasanAktiviti. Tiada teks lain di luar JSON." + (extraInstruction || "") },
+                        { role: "user", content: groqUserText }
+                    ]
+                };
                 const groqKey = getGroqKey();
-                if (!groqKey) throw new Error("Kunci Groq tiada");
-
+                if (!groqKey) return { error: "Kunci Groq tiada. Masukkan kunci dalam Tetapan AI." };
+                const delays = [800, 1600];
+                let response = null;
                 for (let attempt = 0; attempt <= delays.length; attempt++) {
-                    response = await fetch(apiUrl, {
+                    response = await fetch(GROQ_API_URL, {
                         method: "POST",
                         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + groqKey },
                         body: JSON.stringify(payload)
                     });
                     if (response.ok) break;
-                    if (attempt < delays.length) {
-                        await new Promise(r => setTimeout(r, delays[attempt]));
-                    }
+                    if (attempt < delays.length) await new Promise(r => setTimeout(r, delays[attempt]));
                 }
-
-                if (response && response.ok) {
-                    const result = await response.json();
-                    let rawText = result?.choices?.[0]?.message?.content || "";
-                    rawText = String(rawText).trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/,"");
-                    if (rawText) {
-                        generatedData = JSON.parse(rawText);
-                    }
-                } else if (response) {
-                    const errText = await response.text().catch(() => "");
-                    console.warn("Groq gagal", response.status, errText.slice(0, 300));
-                    const st = document.getElementById("groq-status");
-                    if (st) st.textContent = "Groq gagal (" + response.status + ")";
-                    showToast("Groq gagal (HTTP " + response.status + "). Guna penjana tempatan.", "error");
+                if (!response || !response.ok) {
+                    const status = response ? response.status : "tiada respons";
+                    return { error: "Groq gagal (HTTP " + status + ")." };
+                }
+                const result = await response.json();
+                let rawText = String(result?.choices?.[0]?.message?.content || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+                if (!rawText) return { error: "Groq beri jawapan kosong." };
+                let parsed = null;
+                try { parsed = JSON.parse(rawText); } catch (err) { return { error: "Jawapan AI bukan JSON yang sah." }; }
+                const invalid = validateGroqData(parsed);
+                if (invalid) return { error: invalid };
+                return { data: parsed };
+            };
+            let generatedData = null;
+            let groqError = "";
+            try {
+                const r1 = await callGroqOnce("");
+                if (r1.data) {
+                    generatedData = r1.data;
+                } else {
+                    groqError = r1.error || "Groq gagal.";
+                    const r2 = await callGroqOnce(" JAWAPAN TADI DITOLAK: " + groqError + " Jana semula dengan tepat mengikut peraturan di atas, guna hanya maklumat guru.");
+                    if (r2.data) generatedData = r2.data; else groqError = r2.error || groqError;
                 }
             } catch (err) {
-                // Guna penjana pintar tempatan sebagai sandaran jika sambungan terganggu
-                console.warn("Groq ralat, guna sandaran tempatan:", err);
+                groqError = "Tidak dapat hubungi Groq. Semak internet dan kunci.";
+                console.warn("Groq ralat:", err);
             }
-
             if (!generatedData) {
-                generatedData = buildSmartLocalFallbackOPR(
-                    notaInput,
-                    { tajuk: tajukTyped, tarikh: tarikhTyped, masa: masaTyped, tempat: tempatTyped, sasaran: sasaranTyped },
-                    objCount,
-                    aktCount
-                );
+                const st = document.getElementById("groq-status");
+                if (st) st.textContent = "Groq gagal";
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                if (typeof lucide !== "undefined") lucide.createIcons();
+                showToast("AI Groq gagal: " + groqError + " Tiada teks diisi. Semak internet / kunci, kemudian tekan Jana semula.", "error");
+                return;
             }
 
             // 3. TERAPKAN KE DALAM STATE & INPUT (HORMATI MEDAN YANG DIKUNCI)
@@ -3187,13 +3169,9 @@ Bilangan Slot Gambar Ditetapkan Guru: ${state.targetPhotoCount} gambar.`;
                 document.getElementById("input-penyedia").value = currentPenyedia;
             }
 
-            state.oprData.objektif = Array.isArray(generatedData.objektif) && generatedData.objektif.length
-                ? generatedData.objektif.slice(0, objCount)
-                : ["Meningkatkan pengetahuan dan penglibatan aktif murid dalam program."];
+            state.oprData.objektif = generatedData.objektif.slice(0, objCount);
 
-            state.oprData.aktiviti = Array.isArray(generatedData.ringkasanAktiviti) && generatedData.ringkasanAktiviti.length
-                ? generatedData.ringkasanAktiviti.slice(0, aktCount)
-                : ["Program telah berjalan dengan lancar mengikut tentatif yang dirancang."];
+            state.oprData.aktiviti = generatedData.ringkasanAktiviti.slice(0, aktCount);
 
             // Render keseluruhan kanvas A4, jalur History Design & simpan rekod
             renderPhotoCountSelector();
@@ -3214,7 +3192,11 @@ Bilangan Slot Gambar Ditetapkan Guru: ${state.targetPhotoCount} gambar.`;
             const designMsg = state.isDesignLocked
                 ? `Design Dikunci (${getDesignDisplayName(state.currentDesign)}) dikekalkan`
                 : `Auto-Design: ${getDesignDisplayName(state.currentDesign)}`;
-            showToast(`OPR siap dijana! (${designMsg}). Sila masukkan ${state.targetPhotoCount} gambar pada Langkah 3.`, "success");
+            const missingFields = ["tarikh", "masa", "tempat", "sasaran"].filter(k => !state.oprData[k]);
+            const missingMsg = missingFields.length
+                ? ` Maklumat tiada dalam catatan guru (${missingFields.join(", ")}) dibiarkan kosong oleh AI - sila isi manual di Langkah 2.`
+                : "";
+            showToast(`OPR siap dijana AI! (${designMsg}).${missingMsg} Sila masukkan ${state.targetPhotoCount} gambar pada Langkah 3.`, missingFields.length ? "info" : "success");
         }
 
         // =========================================================================
