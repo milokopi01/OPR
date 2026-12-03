@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <script>const GROQ_API_KEY = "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"; const GROQ_MODEL = "openai/gpt-oss-120b";</script>
+    <script>const GROQ_API_KEYS = ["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", "", "", "", ""]; const GROQ_API_KEY = GROQ_API_KEYS[0]; const GROQ_MODEL = "openai/gpt-oss-120b";</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#065f46">
     <meta name="description" content="Jana One Page Report (OPR) A4 dari catatan guru dengan AI — mesra telefon, boleh dipasang sebagai app.">
@@ -26,6 +26,9 @@
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Kod QR (qrcode) — untuk video OPR -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 
     <!-- html2pdf.js 0.10.1 untuk Eksport PDF A4 Satu Muka Surat Tepat -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -84,6 +87,9 @@
             user-select: none;
             transition: background 0.3s ease;
         }
+        /* Kod QR video boleh diseret bebas di atas kertas A4 */
+        .video-qr-float, .video-qr-docked { touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+        .video-qr-float.dragging { cursor: grabbing; transform: scale(1.06); z-index: 30 !important; }
 
         /* Suntingan Teks Langsung (Inline ContentEditable) */
         [contenteditable="true"] {
@@ -265,8 +271,8 @@
             nav.xl\:hidden { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
             nav.xl\:hidden button { min-height: 48px; font-size: 13px; }
             /* Modal jadi helaian bawah penuh pada telefon */
-            #school-modal, #report-history-modal, #groq-modal { align-items: flex-end !important; padding: 0 !important; }
-            #school-modal > div, #report-history-modal > div, #groq-modal > div { width: 100% !important; max-width: 100% !important; max-height: 92dvh !important; border-radius: 20px 20px 0 0 !important; }
+            #school-modal, #report-history-modal, #groq-modal, #share-modal { align-items: flex-end !important; padding: 0 !important; }
+            #school-modal > div, #report-history-modal > div, #groq-modal > div, #share-modal > div { width: 100% !important; max-width: 100% !important; max-height: 92dvh !important; border-radius: 20px 20px 0 0 !important; }
             #report-history-modal .overflow-y-auto { -webkit-overflow-scrolling: touch; }
             main { padding-left: 12px !important; padding-right: 12px !important; }
         }
@@ -604,6 +610,37 @@
                 </div>
             </div>
 
+            <!-- LANGKAH 4: VIDEO & KOD QR -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">Langkah 4: Video & Kod QR (<span id="step4-video-counter">0 / 10</span>)</h2>
+                        <p class="text-[11px] text-slate-500">Muat naik video ke Google Drive — kod QR dijana automatik pada kertas OPR. Imbas QR untuk terus tonton video.</p>
+                    </div>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                    <label class="block text-[11px] font-bold text-slate-700">URL Web App Video (Apps Script)</label>
+                    <div class="flex gap-2">
+                        <input type="url" id="video-api-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-0 px-3 py-2.5 text-xs rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
+                        <button type="button" onclick="saveVideoApiUrl()" class="px-3 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 cursor-pointer">Simpan URL</button>
+                    </div>
+                    <p id="video-api-status" class="text-[11px] font-bold text-amber-700">● Belum disambung — tampal URL Web App (Apps Script)</p>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">Deploy Code.gs sebagai Web App (Execute as: Me, Who has access: Anyone), kemudian tampal URL .../exec di sini. Video disimpan dalam folder Google Drive anda.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="document.getElementById('video-file-input').click()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 text-xs font-bold active:scale-95 transition cursor-pointer">🎬 Pilih Video</button>
+                    <input type="file" id="video-file-input" accept="video/*" multiple class="hidden" onchange="handleVideoFiles(event)">
+                    <button type="button" onclick="document.getElementById('video-link-row').classList.toggle('hidden')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold active:scale-95 transition cursor-pointer">+ Tambah Pautan Video</button>
+                </div>
+                <div id="video-link-row" class="hidden flex gap-2">
+                    <input type="url" id="video-link-input" placeholder="Tampal pautan video (Google Drive / YouTube...)" class="flex-1 min-w-0 px-3 py-2.5 text-xs rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
+                    <button type="button" onclick="addVideoLink()" class="px-3 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 cursor-pointer">Tambah</button>
+                </div>
+                <div id="video-list" class="space-y-2"></div>
+                <button type="button" onclick="resetVideoQrPositions()" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline cursor-pointer">↩ Susun Semula Kod QR (Auto)</button>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Maksimum 10 video setiap OPR. Video besar dimuat naik berperingkat (2MB setiap bahagian) — jangan tutup app semasa memuat naik. Sudah ada video besar dalam Drive? Guna “Tambah Pautan Video” — tampal pautan Drive, QR tetap dijana.</p>
+            </div>
+
         </section>
 
         <!-- ==========================================
@@ -674,6 +711,9 @@
                         <button type="button" onclick="setPreviewZoom(0.15)" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold cursor-pointer shadow-2xs" title="Besarkan pratonton">+</button>
                         <button type="button" onclick="zoomToFull()" class="h-8 px-2 rounded-lg bg-emerald-700 text-white text-xs font-bold cursor-pointer shadow-2xs" title="Zum 100% untuk sunting gambar/teks dengan tepat">Penuh</button>
                         <button type="button" onclick="toggleFullscreenPreview(true)" class="h-8 px-2 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer shadow-2xs" title="Buka pratonton A4 skrin penuh">⛶ Skrin Penuh</button>
+                        <button type="button" id="btn-share-opr" onclick="shareOPR()" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer shadow-2xs" title="Kongsi OPR ke media sosial">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Kongsi</span>
+                        </button>
                     </span>
                 </div>
             </div>
@@ -813,9 +853,17 @@
             <p class="text-xs text-slate-500 leading-relaxed">Kunci AI disimpan dalam pelayar telefon ini sahaja. Jangan kongsi fail ini secara awam kerana kunci ada di dalamnya.</p>
             <div class="space-y-3.5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Kunci API AI</label>
-                    <input type="password" id="groq-key-input" placeholder="gsk_..." autocomplete="off" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
-                    <button type="button" onclick="const el=document.getElementById('groq-key-input'); el.type = el.type==='password' ? 'text' : 'password';" class="mt-1 text-[11px] font-bold text-emerald-700 cursor-pointer">Tunjuk / Sembunyi Kunci</button>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kunci API AI (5 kunci — app tukar automatik)</label>
+                    <p id="groq-keys-status" class="text-[11px] text-slate-500 mb-2"></p>
+                    <div class="space-y-2">
+                        <input type="password" id="groq-key-input-0" placeholder="Kunci 1 (utama) — gsk_..." autocomplete="off" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
+                        <input type="password" id="groq-key-input-1" placeholder="Kunci 2 — gsk_..." autocomplete="off" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
+                        <input type="password" id="groq-key-input-2" placeholder="Kunci 3 — gsk_..." autocomplete="off" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
+                        <input type="password" id="groq-key-input-3" placeholder="Kunci 4 — gsk_..." autocomplete="off" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
+                        <input type="password" id="groq-key-input-4" placeholder="Kunci 5 — gsk_..." autocomplete="off" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
+                    </div>
+                    <button type="button" onclick="for (let i=0;i<5;i++){const el=document.getElementById('groq-key-input-'+i); if(el) el.type = el.type==='password' ? 'text' : 'password';}" class="mt-1 text-[11px] font-bold text-emerald-700 cursor-pointer">Tunjuk / Sembunyi Kunci</button>
+                    <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">Setiap OPR guna kunci berbeza mengikut giliran supaya setiap kunci dapat berehat. Bila ada kunci bermasalah, app tukar ke kunci seterusnya secara senyap.</p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Model AI</label>
@@ -828,6 +876,33 @@
                 <button onclick="closeGroqModal()" class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
                 <button onclick="saveGroqSettings()" class="px-4 py-2.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl cursor-pointer">Simpan Tetapan AI</button>
             </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL KONGSI OPR KE MEDIA SOSIAL
+         ========================================== -->
+    <div id="share-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="share-2" class="w-5 h-5 text-emerald-700"></i>
+                    <span>Kongsi OPR</span>
+                </h3>
+                <button onclick="closeShareModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">Pilih aplikasi untuk kongsi OPR yang siap ini. Di telefon, butang Kongsi biasanya terus buka helaian kongsi telefon dengan gambar OPR dilampirkan.</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="shareVia('whatsapp')" class="py-3 px-3 rounded-xl text-white text-sm font-bold cursor-pointer active:scale-95 transition" style="background:#25D366">WhatsApp</button>
+                <button type="button" onclick="shareVia('telegram')" class="py-3 px-3 rounded-xl text-white text-sm font-bold cursor-pointer active:scale-95 transition" style="background:#229ED9">Telegram</button>
+                <button type="button" onclick="shareVia('facebook')" class="py-3 px-3 rounded-xl text-white text-sm font-bold cursor-pointer active:scale-95 transition" style="background:#1877F2">Facebook</button>
+                <button type="button" onclick="shareVia('x')" class="py-3 px-3 rounded-xl text-white text-sm font-bold cursor-pointer active:scale-95 transition" style="background:#0f172a">X</button>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="copyShareText()" class="flex-1 py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold cursor-pointer active:scale-95 transition">Salin Teks</button>
+                <button type="button" id="share-download-png" onclick="downloadSharePng()" class="flex-1 py-3 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold cursor-pointer active:scale-95 transition">Muat Turun PNG</button>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Nota: pautan WhatsApp / Facebook / Telegram / X kongsi teks + pautan app. Untuk kongsi gambar OPR penuh, guna Muat Turun PNG dan lampirkan gambar itu dalam aplikasi tersebut.</p>
         </div>
     </div>
 
@@ -862,11 +937,40 @@
         // =========================================================================
         // 1. KONFIGURASI PALET WARNA (12 PALET RASMI) & STRUKTUR LAYOUT (5 REKA LETAK)
         // =========================================================================
-        const GROQ_DEFAULT_API_KEY = GROQ_API_KEY;
-        const GROQ_MODEL_DEFAULT = GROQ_MODEL;
+        const GROQ_DEFAULT_API_KEYS = GROQ_API_KEYS;
+        const GROQ_DEFAULT_API_KEY = GROQ_API_KEY; // Kekalkan nama lama untuk keserasian
         const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
         const apiKey = GROQ_DEFAULT_API_KEY; // Kekalkan nama lama untuk keserasian
-        function getGroqKey() { try { return (localStorage.getItem("opr_groq_key") || "").trim() || GROQ_DEFAULT_API_KEY; } catch (e) { return GROQ_DEFAULT_API_KEY; } }
+        const GROQ_KEY_COUNT = 5;
+        // Kunci tersimpan (Tetapan AI) mengatasi kunci dalam kod; kunci lama tunggal dipindah ke slot 1.
+        function getSavedGroqKeys() {
+            try {
+                const raw = localStorage.getItem("opr_groq_keys");
+                if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr.map(x => String(x || "").trim()); }
+                const single = (localStorage.getItem("opr_groq_key") || "").trim();
+                if (single) return [single];
+            } catch (e) {}
+            return [];
+        }
+        function getGroqKeys() {
+            const saved = getSavedGroqKeys();
+            const keys = [];
+            for (let i = 0; i < GROQ_KEY_COUNT; i++) {
+                keys.push((saved[i] || "").trim() || (GROQ_DEFAULT_API_KEYS[i] || "").trim());
+            }
+            return keys;
+        }
+        function getGroqKeyCount() { return getGroqKeys().filter(Boolean).length; }
+        function getKeyRotationIndex() {
+            try { const v = parseInt(localStorage.getItem("opr_groq_key_idx") || "0", 10); return isNaN(v) ? 0 : (((v % GROQ_KEY_COUNT) + GROQ_KEY_COUNT) % GROQ_KEY_COUNT); } catch (e) { return 0; }
+        }
+        function getGroqKey() { // kunci semasa dalam giliran (untuk paparan status sahaja)
+            const keys = getGroqKeys();
+            const configured = keys.map((k, i) => i).filter(i => keys[i]);
+            if (!configured.length) return "";
+            const pos = configured.indexOf(getKeyRotationIndex());
+            return keys[configured[pos === -1 ? 0 : pos]];
+        }
         function normalizeGroqModel(m) { const v = String(m || "").trim(); if (v === "gpt-oss-120b") return "openai/gpt-oss-120b"; if (v === "gpt-oss-20b") return "openai/gpt-oss-20b"; return v || GROQ_MODEL_DEFAULT; }
         function getGroqModel() { try { return normalizeGroqModel(localStorage.getItem("opr_groq_model") || ""); } catch (e) { return GROQ_MODEL_DEFAULT; } }
 
@@ -1141,7 +1245,8 @@
                 panY: 0,
                 natW: 0,
                 natH: 0
-            }))
+            })),
+            videos: []
         };
 
         // Elakkan ralat pihak ketiga daripada iframe/canvas
@@ -1166,6 +1271,8 @@
             renderQuickDesignHistoryStrip();
             adjustCanvasScale();
             updateGroqUI();
+            renderVideoList();
+            updateVideoApiStatus();
             try { new ResizeObserver(() => adjustCanvasScale()).observe(document.getElementById("opr-canvas-wrapper")); } catch (e) {}
             await refreshReportHistoryBadge();
 
@@ -1225,15 +1332,20 @@
         }
         function updateGroqUI() {
             const st = document.getElementById("groq-status");
-            if (st) st.textContent = getGroqKey() ? "Sedia" : "Kunci tiada";
+            if (st) { const n = getGroqKeyCount(); st.textContent = n ? n + " kunci sedia" : "Kunci tiada"; }
         }
         function openGroqModal() {
-            const k = document.getElementById("groq-key-input");
+            const keys = getGroqKeys();
+            for (let i = 0; i < GROQ_KEY_COUNT; i++) {
+                const el = document.getElementById("groq-key-input-" + i);
+                if (el) el.value = keys[i] || "";
+            }
             const m = document.getElementById("groq-model-input");
-            if (k) k.value = getGroqKey();
             if (m) m.value = getGroqModel();
             const r = document.getElementById("groq-test-result");
             if (r) r.classList.add("hidden");
+            const s = document.getElementById("groq-keys-status");
+            if (s) { const n = getGroqKeyCount(); s.textContent = n ? ("Kunci aktif: " + n + " daripada 5 \u2022 Giliran seterusnya: Kunci " + (getKeyRotationIndex() + 1)) : "Tiada kunci aktif \u2014 isi sekurang-kurangnya Kunci 1."; }
             const modal = document.getElementById("groq-modal");
             modal.classList.remove("hidden"); modal.classList.add("flex");
         }
@@ -1242,10 +1354,15 @@
             modal.classList.add("hidden"); modal.classList.remove("flex");
         }
         function saveGroqSettings() {
-            const k = document.getElementById("groq-key-input").value.trim();
+            const keys = [];
+            for (let i = 0; i < GROQ_KEY_COUNT; i++) {
+                const el = document.getElementById("groq-key-input-" + i);
+                keys.push(el ? el.value.trim() : "");
+            }
             const m = document.getElementById("groq-model-input").value.trim() || GROQ_MODEL_DEFAULT;
             try {
-                if (k) localStorage.setItem("opr_groq_key", k); else localStorage.removeItem("opr_groq_key");
+                localStorage.setItem("opr_groq_keys", JSON.stringify(keys));
+                localStorage.removeItem("opr_groq_key");
                 localStorage.setItem("opr_groq_model", m);
             } catch (e) {}
             updateGroqUI(); closeGroqModal();
@@ -1255,23 +1372,31 @@
             const st = document.getElementById("groq-status");
             const box = document.getElementById("groq-test-result");
             if (st) st.textContent = "Menguji...";
-            try {
-                const res = await fetch(GROQ_API_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + getGroqKey() },
-                    body: JSON.stringify({ model: getGroqModel(), messages: [{ role: "user", content: "Jawab hanya: OK" }], max_completion_tokens: 300, max_tokens: 300, reasoning_effort: "low", include_reasoning: false, temperature: 0 })
-                });
-                const ok = res.ok;
-                const msg = ok ? "Sambungan AI berjaya." : "AI gagal: HTTP " + res.status + ". Semak kunci / model.";
-                if (st) st.textContent = ok ? "Bersambung" : "Gagal";
-                if (box) { box.classList.remove("hidden"); box.textContent = msg; box.className = "text-xs font-semibold rounded-xl px-3 py-2.5 " + (ok ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-rose-50 text-rose-800 border border-rose-200"); }
-                showToast(msg, ok ? "success" : "error");
-                return ok;
-            } catch (e) {
-                if (st) st.textContent = "Gagal";
-                showToast("Tidak dapat hubungi AI. Semak internet.", "error");
+            const keys = getGroqKeys();
+            const configured = keys.map((k, i) => i).filter(i => keys[i]);
+            if (!configured.length) {
+                const msg = "Tiada kunci. Isi sekurang-kurangnya Kunci 1.";
+                if (box) { box.classList.remove("hidden"); box.textContent = msg; box.className = "text-xs font-semibold rounded-xl px-3 py-2.5 bg-rose-50 text-rose-800 border border-rose-200"; }
+                showToast(msg, "error");
                 return false;
             }
+            let okCount = 0;
+            for (const slot of configured) {
+                try {
+                    const res = await fetch(GROQ_API_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + keys[slot] },
+                        body: JSON.stringify({ model: getGroqModel(), messages: [{ role: "user", content: "Jawab hanya: OK" }], max_completion_tokens: 300, max_tokens: 300, reasoning_effort: "low", include_reasoning: false, temperature: 0 })
+                    });
+                    if (res.ok) okCount++;
+                } catch (e) {}
+            }
+            const ok = okCount === configured.length;
+            const msg = okCount + " daripada " + configured.length + " kunci OK." + (ok ? " Sambungan AI berjaya." : " Ada kunci bermasalah \u2014 app akan langkau kunci itu secara automatik.");
+            if (st) st.textContent = ok ? "Bersambung" : okCount + "/" + configured.length + " kunci OK";
+            if (box) { box.classList.remove("hidden"); box.textContent = msg; box.className = "text-xs font-semibold rounded-xl px-3 py-2.5 " + (ok ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-amber-50 text-amber-800 border border-amber-200"); }
+            showToast(msg, ok ? "success" : "info");
+            return ok;
         }
         function adjustCanvasScale() {
             const wrapper = document.getElementById("opr-canvas-wrapper");
@@ -2156,8 +2281,15 @@
                 ? "text-[11.5px] leading-[1.45] space-y-1.5"
                 : (totalBullets >= 6 ? "text-[12px] leading-[1.5] space-y-1.5" : "text-[12.5px] leading-[1.5] space-y-1.5");
 
+            // Video sedia ada: jalur QR di bawah perlukan ruang — galeri mengecil sama banyak.
+            // Video yang sudah diseret keluar (terapung) tidak lagi ambil ruang jalur.
+            const readyVideos = (state.videos || []).filter(v => v.url);
+            const dockedVideos = readyVideos.filter(v => v.qrX === undefined || v.qrX === null);
+            const qrBandH = dockedVideos.length ? getVideoQrBandHeight(dockedVideos.length) : (readyVideos.length ? 34 : 0);
             // Tinggi Galeri Gambar BESAR & PUAS DILIHAT (~460px - 485px!)
-            const bigGalleryHeight = count === 1 ? 450 : (count <= 3 ? 445 : 475);
+            const bigGalleryHeight = Math.max(300, (count === 1 ? 450 : (count <= 3 ? 445 : 475)) - qrBandH);
+            const lframeTopH = Math.max(170, 242 - Math.ceil(qrBandH / 2));
+            const lframeSideH = Math.max(150, (count === 4 ? 320 : 222) - Math.floor(qrBandH / 2));
 
             sheet.style.background = palette.bgGradient;
             sheet.dataset.bgColor = palette.surface;
@@ -2179,9 +2311,9 @@
                         <div class="flex-1 flex flex-col min-h-0">
                             <!-- Baris Atas 3 Gambar Besar -->
                             <div class="p-2 grid grid-cols-3 gap-2 shadow-sm" style="background:${palette.frame}; border-radius:${radius + 4}px ${radius + 4}px 0 ${radius + 4}px;">
-                                <div id="canvas-slot-0" class="photo-slot h-[242px]" style="${rStyle}" onclick="handleSlotClick(event, 0)"></div>
-                                <div id="canvas-slot-1" class="photo-slot h-[242px]" style="${rStyle}" onclick="handleSlotClick(event, 1)"></div>
-                                <div id="canvas-slot-2" class="photo-slot h-[242px]" style="${rStyle}" onclick="handleSlotClick(event, 2)"></div>
+                                <div id="canvas-slot-0" class="photo-slot h-[${lframeTopH}px]" style="${rStyle}" onclick="handleSlotClick(event, 0)"></div>
+                                <div id="canvas-slot-1" class="photo-slot h-[${lframeTopH}px]" style="${rStyle}" onclick="handleSlotClick(event, 1)"></div>
+                                <div id="canvas-slot-2" class="photo-slot h-[${lframeTopH}px]" style="${rStyle}" onclick="handleSlotClick(event, 2)"></div>
                             </div>
                             <!-- Bawah: Objektif & Aktiviti di Kiri + Gambar Sisi Besar di Kanan -->
                             <div class="flex items-start justify-between gap-4 flex-1 min-h-0">
@@ -2196,8 +2328,8 @@
                                     </div>
                                 </div>
                                 <div class="w-[272px] shrink-0 px-2 pb-2 pt-0 flex flex-col gap-2 shadow-sm" style="background:${palette.frame}; border-radius: 0 0 ${radius + 4}px ${radius + 4}px;">
-                                    <div id="canvas-slot-3" class="photo-slot ${count === 4 ? "h-[320px]" : "h-[222px]"}" style="${rStyle}" onclick="handleSlotClick(event, 3)"></div>
-                                    ${count === 5 ? `<div id="canvas-slot-4" class="photo-slot h-[222px]" style="${rStyle}" onclick="handleSlotClick(event, 4)"></div>` : ""}
+                                    <div id="canvas-slot-3" class="photo-slot h-[${lframeSideH}px]" style="${rStyle}" onclick="handleSlotClick(event, 3)"></div>
+                                    ${count === 5 ? `<div id="canvas-slot-4" class="photo-slot h-[${lframeSideH}px]" style="${rStyle}" onclick="handleSlotClick(event, 4)"></div>` : ""}
                                 </div>
                             </div>
                         </div>
@@ -2538,6 +2670,8 @@
                 `;
             }
 
+            if (readyVideos.length) bodyHTML += buildVideoQrBandHTML(palette, qrBandH);
+
             sheet.innerHTML = `
                 <svg id="opr-bg-svg" width="794" height="1123" class="absolute top-0 left-0 w-[794px] h-[1123px] pointer-events-none z-0" viewBox="0 0 794 1123">
                     ${buildBackgroundSVG(palette, layoutId)}
@@ -2547,6 +2681,7 @@
 
             populateA4PhotoSlots();
             bindA4InlineSync();
+            renderFloatingVideoQrs();
             if (typeof lucide !== "undefined") lucide.createIcons();
         }
 
@@ -3194,64 +3329,81 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 }
                 return null;
             };
+            // Panggil AI dengan giliran kunci: mula dari slot giliran, tukar kunci
+            // secara senyap bila kunci bermasalah (401/403/429/5xx/rangkaian).
+            // Giliran mara satu slot selepas setiap OPR berjaya — setiap kunci berehat.
             const callGroqOnce = async (extraInstruction) => {
-                const groqKey = getGroqKey();
-                if (!groqKey) return { error: "Kunci AI tiada. Masukkan kunci dalam Tetapan AI." };
+                const keys = getGroqKeys();
+                const configured = keys.map((k, i) => i).filter(i => keys[i]);
+                if (!configured.length) return { error: "Kunci AI tiada. Masukkan kunci dalam Tetapan AI." };
                 const modelsToTry = [];
                 for (const m of [getGroqModel(), "openai/gpt-oss-20b"]) { if (m && !modelsToTry.includes(m)) modelsToTry.push(m); }
+                const startPos = configured.indexOf(getKeyRotationIndex());
+                const ordered = [];
+                for (let n = 0; n < configured.length; n++) ordered.push(configured[((startPos === -1 ? 0 : startPos) + n) % configured.length]);
                 let lastError = "AI gagal.";
-                for (const modelToTry of modelsToTry) {
-                    const payload = {
-                        model: modelToTry,
-                        temperature: 0.3,
-                        max_completion_tokens: 4000,
-                        max_tokens: 4000,
-                        reasoning_effort: "low",
-                        include_reasoning: false,
-                        response_format: { type: "json_object" },
-                        messages: [
-                            { role: "system", content: systemPrompt + " Balas HANYA dalam format JSON yang sah dengan kunci: tajuk, tarikh, masa, tempat, sasaran, objektif, ringkasanAktiviti. Tiada teks lain di luar JSON." + (extraInstruction || "") },
-                            { role: "user", content: groqUserText }
-                        ]
-                    };
-                    const delays = [800, 1600];
-                    let response = null;
-                    let responseText = "";
-                    for (let attempt = 0; attempt <= delays.length; attempt++) {
-                        response = await fetch(GROQ_API_URL, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + groqKey },
-                            body: JSON.stringify(payload)
-                        });
-                        if (response.ok) break;
-                        responseText = await response.text().catch(() => "");
-                        if (response.status === 404) break;
-                        if (attempt < delays.length) await new Promise(r => setTimeout(r, delays[attempt]));
-                    }
-                    if (!response || !response.ok) {
+                for (const slot of ordered) {
+                    const groqKey = keys[slot];
+                    let keyFailed = false;
+                    for (const modelToTry of modelsToTry) {
+                        const payload = {
+                            model: modelToTry,
+                            temperature: 0.3,
+                            max_completion_tokens: 4000,
+                            max_tokens: 4000,
+                            reasoning_effort: "low",
+                            include_reasoning: false,
+                            response_format: { type: "json_object" },
+                            messages: [
+                                { role: "system", content: systemPrompt + " Balas HANYA dalam format JSON yang sah dengan kunci: tajuk, tarikh, masa, tempat, sasaran, objektif, ringkasanAktiviti. Tiada teks lain di luar JSON." + (extraInstruction || "") },
+                                { role: "user", content: groqUserText }
+                            ]
+                        };
+                        let response = null;
+                        let responseText = "";
+                        let fetchThrew = false;
+                        try {
+                            response = await fetch(GROQ_API_URL, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + groqKey },
+                                body: JSON.stringify(payload)
+                            });
+                            if (!response.ok) responseText = await response.text().catch(() => "");
+                        } catch (err) { fetchThrew = true; }
+                        if (fetchThrew) { lastError = "Tidak dapat hubungi AI. Semak internet."; keyFailed = true; break; }
+                        if (response.ok) {
+                            const result = await response.json();
+                            let rawText = String(result?.choices?.[0]?.message?.content || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+                            if (!rawText) return { error: "AI beri jawapan kosong." };
+                            let parsed = null;
+                            try { parsed = JSON.parse(rawText); } catch (err) { const a = rawText.indexOf("{"), b = rawText.lastIndexOf("}"); if (a !== -1 && b > a) { try { parsed = JSON.parse(rawText.slice(a, b + 1)); } catch (err2) { return { error: "Jawapan AI bukan JSON yang sah." }; } } else return { error: "Jawapan AI bukan JSON yang sah." }; }
+                            parsed = normalizeGroqData(parsed);
+                            if (parsed && !parsed.tajuk && notaInput) { const firstPhrase = String(notaInput).split(/ pada | berte| jam |\.|,/i)[0].trim(); if (firstPhrase.length > 3) parsed.tajuk = firstPhrase.toUpperCase().slice(0, 80); }
+                            const invalid = validateGroqData(parsed);
+                            if (invalid) return { error: invalid };
+                            if (modelToTry !== getGroqModel()) {
+                                const st2 = document.getElementById("groq-status");
+                                if (st2) st2.textContent = "Guna model sandaran " + modelToTry;
+                                showToast("Model utama tidak dijumpai, app guna model sandaran.", "info");
+                            }
+                            try { localStorage.setItem("opr_groq_key_idx", String((slot + 1) % GROQ_KEY_COUNT)); } catch (e) {}
+                            return { data: parsed };
+                        }
+                        if (response.status === 404) { lastError = "AI gagal (HTTP 404: model tidak dijumpai)."; continue; }
+                        if ([401, 403, 429, 500, 502, 503].includes(response.status)) {
+                            let detail = "";
+                            try { const ej = JSON.parse(responseText || "{}"); detail = ej?.error?.message || ej?.error?.code || ""; } catch (err) {}
+                            lastError = "AI gagal (HTTP " + response.status + (detail ? ": " + String(detail).slice(0, 120) : "") + ").";
+                            keyFailed = true;
+                            break;
+                        }
                         let detail = "";
                         try { const ej = JSON.parse(responseText || "{}"); detail = ej?.error?.message || ej?.error?.code || ""; } catch (err) {}
-                        lastError = "AI gagal (HTTP " + (response ? response.status : "tiada respons") + (detail ? ": " + String(detail).slice(0, 200) : "") + ").";
-                        if (response && response.status === 404) continue;
-                        return { error: lastError };
+                        return { error: "AI gagal (HTTP " + response.status + (detail ? ": " + String(detail).slice(0, 200) : "") + ")." };
                     }
-                    const result = await response.json();
-                    let rawText = String(result?.choices?.[0]?.message?.content || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-                    if (!rawText) return { error: "AI beri jawapan kosong." };
-                    let parsed = null;
-                    try { parsed = JSON.parse(rawText); } catch (err) { const a = rawText.indexOf("{"), b = rawText.lastIndexOf("}"); if (a !== -1 && b > a) { try { parsed = JSON.parse(rawText.slice(a, b + 1)); } catch (err2) { return { error: "Jawapan AI bukan JSON yang sah." }; } } else return { error: "Jawapan AI bukan JSON yang sah." }; }
-                    parsed = normalizeGroqData(parsed);
-                    if (parsed && !parsed.tajuk && notaInput) { const firstPhrase = String(notaInput).split(/ pada | berte| jam |\.|,/i)[0].trim(); if (firstPhrase.length > 3) parsed.tajuk = firstPhrase.toUpperCase().slice(0, 80); }
-                    const invalid = validateGroqData(parsed);
-                    if (invalid) return { error: invalid };
-                    if (modelToTry !== getGroqModel()) {
-                        const st2 = document.getElementById("groq-status");
-                        if (st2) st2.textContent = "Guna model sandaran " + modelToTry;
-                        showToast("Model utama tidak dijumpai, app guna model sandaran.", "info");
-                    }
-                    return { data: parsed };
+                    if (!keyFailed) return { error: lastError };
                 }
-                return { error: lastError };
+                return { error: lastError, allKeysFailed: true };
             };
             let generatedData = null;
             let groqError = "";
@@ -3259,6 +3411,8 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 const r1 = await callGroqOnce("");
                 if (r1.data) {
                     generatedData = r1.data;
+                } else if (r1.allKeysFailed) {
+                    groqError = r1.error || "AI gagal.";
                 } else {
                     groqError = r1.error || "AI gagal.";
                     const r2 = await callGroqOnce(" JAWAPAN TADI DITOLAK: " + groqError + " Jana semula. Tajuk, Objektif dan Ringkasan Aktiviti WAJIB diisi dari catatan guru - jangan kosongkan ketiga-tiganya. Hanya Tarikh, Masa, Tempat dan Sasaran sahaja boleh kosong jika tiada dalam catatan.");
@@ -3673,7 +3827,8 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                     design: { ...state.currentDesign },
                     nota: document.getElementById("input-nota").value.trim(),
                     oprData: JSON.parse(JSON.stringify(state.oprData)),
-                    photos: JSON.parse(JSON.stringify(state.photos))
+                    photos: JSON.parse(JSON.stringify(state.photos)),
+                    videos: JSON.parse(JSON.stringify(state.videos || []))
                 };
 
                 try {
@@ -3836,6 +3991,14 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 );
             }
 
+            if (Array.isArray(rec.videos)) {
+                state.videos = rec.videos.map(v => ({ ...v, status: v.url ? "siap" : "gagal", progress: v.url ? 100 : 0 }));
+                state.videos.forEach(v => { if (v.url && !v.qrDataUrl) generateQrForVideo(v); });
+            } else {
+                state.videos = [];
+            }
+            renderVideoList();
+
             renderPhotoCountSelector();
             renderA4Template();
             renderSidebarPhotoSlots();
@@ -3904,6 +4067,8 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
             state.oprData.aktiviti = Array.from({ length: aktCount }, () => "");
 
             state.photos = Array.from({ length: 5 }, () => ({ dataUrl: "", zoom: 1, panX: 0, panY: 0, natW: 0, natH: 0 }));
+            state.videos = [];
+            renderVideoList();
 
             renderPhotoCountSelector();
             renderA4Template();
@@ -3915,6 +4080,35 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 ? `Design Dikunci (${getDesignDisplayName(state.currentDesign)}) sedia digunakan.`
                 : "Pilih bilangan gambar pada Langkah 1 & tekan Jana!";
             showToast(`OPR baharu disediakan! ${lockNote}`, "info");
+        }
+
+        // Klon helaian A4 untuk eksport (PDF / PNG kongsi) — kandungan sama, tanpa mod edit.
+        function buildOPRExportClone(ext) {
+            const element = document.getElementById("opr-a4-sheet");
+            const exportWrapper = document.createElement("div");
+            exportWrapper.style.cssText = "position:absolute; top:0; left:0; width:794px; height:1123px; z-index:99999; pointer-events:none; overflow:hidden; background:#ffffff;";
+            const clonedSheet = element.cloneNode(true);
+            clonedSheet.classList.add("exporting-pdf");
+            clonedSheet.style.transform = "none";
+            clonedSheet.style.margin = "0";
+            clonedSheet.style.boxShadow = "none";
+            clonedSheet.querySelectorAll("[contenteditable]").forEach(el => { el.removeAttribute("contenteditable"); });
+            clonedSheet.querySelectorAll("img").forEach(img => {
+                const src = img.getAttribute("src");
+                if (!src || img.classList.contains("hidden")) img.remove();
+            });
+            const clonedSvg = clonedSheet.querySelector("#opr-bg-svg");
+            if (clonedSvg) {
+                clonedSvg.setAttribute("width", "794");
+                clonedSvg.setAttribute("height", "1123");
+                clonedSvg.style.width = "794px";
+                clonedSvg.style.height = "1123px";
+            }
+            exportWrapper.appendChild(clonedSheet);
+            document.body.appendChild(exportWrapper);
+            const rawTitle = state.oprData.tajuk || "LAPORAN_PROGRAM";
+            const safeBase = `OPR_${rawTitle.replace(/[^a-zA-Z0-9\s]/g, "").trim().replace(/\s+/g, "_").toUpperCase() || "SEKOLAH"}`;
+            return { exportWrapper, clonedSheet, safeFilename: safeBase + "." + (ext || "pdf") };
         }
 
         async function exportToPDF() {
@@ -3934,37 +4128,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
             const prevScrollY = window.scrollY || window.pageYOffset || 0;
             window.scrollTo(0, 0);
 
-            const exportWrapper = document.createElement("div");
-            exportWrapper.style.cssText = "position:absolute; top:0; left:0; width:794px; height:1123px; z-index:99999; pointer-events:none; overflow:hidden; background:#ffffff;";
-
-            const clonedSheet = element.cloneNode(true);
-            clonedSheet.classList.add("exporting-pdf");
-            clonedSheet.style.transform = "none";
-            clonedSheet.style.margin = "0";
-            clonedSheet.style.boxShadow = "none";
-
-            clonedSheet.querySelectorAll("[contenteditable]").forEach(el => {
-                el.removeAttribute("contenteditable");
-            });
-
-            clonedSheet.querySelectorAll("img").forEach(img => {
-                const src = img.getAttribute("src");
-                if (!src || img.classList.contains("hidden")) img.remove();
-            });
-
-            const clonedSvg = clonedSheet.querySelector("#opr-bg-svg");
-            if (clonedSvg) {
-                clonedSvg.setAttribute("width", "794");
-                clonedSvg.setAttribute("height", "1123");
-                clonedSvg.style.width = "794px";
-                clonedSvg.style.height = "1123px";
-            }
-
-            exportWrapper.appendChild(clonedSheet);
-            document.body.appendChild(exportWrapper);
-
-            const rawTitle = state.oprData.tajuk || "LAPORAN_PROGRAM";
-            const safeFilename = `OPR_${rawTitle.replace(/[^a-zA-Z0-9\s]/g, "").trim().replace(/\s+/g, "_").toUpperCase() || "SEKOLAH"}.pdf`;
+            const { exportWrapper, clonedSheet, safeFilename } = buildOPRExportClone("pdf");
 
             const opt = {
                 margin: 0,
@@ -4006,6 +4170,412 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 btn.innerHTML = originalHTML;
                 if (typeof lucide !== "undefined") lucide.createIcons();
             }
+        }
+
+        // =========================================================================
+        // KONGSI OPR KE MEDIA SOSIAL (helaian kongsi telefon + pautan WhatsApp/FB/TG/X)
+        // =========================================================================
+        let pendingShareBlob = null;
+        let pendingShareFilename = "OPR.png";
+        function getShareText() {
+            const d = state.oprData || {};
+            const parts = [];
+            if (d.tajuk && d.tajuk !== "—") parts.push(d.tajuk);
+            if (d.schoolName) parts.push(d.schoolName);
+            if (d.tarikh && d.tarikh !== "—") parts.push(d.tarikh);
+            const appUrl = location.href.split("#")[0];
+            return { text: (parts.length ? parts.join(" • ") : "One Page Report (OPR)") + " — Dijana dengan OPR Digital Pro", url: appUrl };
+        }
+        async function renderOPRAsPngBlob() {
+            if (typeof html2canvas === "undefined") return null;
+            const { exportWrapper, clonedSheet, safeFilename } = buildOPRExportClone("png");
+            try {
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                const canvas = await html2canvas(clonedSheet, {
+                    scale: 2, useCORS: true, letterRendering: true,
+                    backgroundColor: document.getElementById("opr-a4-sheet").dataset.bgColor || "#ffffff",
+                    width: 794, height: 1123, windowWidth: 794, windowHeight: 1123,
+                    x: 0, y: 0, scrollX: 0, scrollY: 0
+                });
+                const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+                return { blob, filename: safeFilename };
+            } finally {
+                exportWrapper.remove();
+            }
+        }
+        async function shareOPR() {
+            const d = state.oprData || {};
+            if (!d.tajuk || d.tajuk === "—") { showToast("Jana OPR dahulu sebelum kongsi.", "info"); return; }
+            const { text } = getShareText();
+            const btn = document.getElementById("btn-share-opr");
+            const originalHTML = btn ? btn.innerHTML : "";
+            if (btn) { btn.disabled = true; btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyediakan...</span>`; if (typeof lucide !== "undefined") lucide.createIcons(); }
+            try {
+                const rendered = await renderOPRAsPngBlob();
+                if (rendered && rendered.blob) {
+                    pendingShareBlob = rendered.blob;
+                    pendingShareFilename = rendered.filename;
+                    const file = new File([rendered.blob], rendered.filename, { type: "image/png" });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({ files: [file], title: "OPR Digital Pro", text });
+                            showToast("OPR dikongsi!", "success");
+                            return;
+                        } catch (err) {
+                            if (err && err.name === "AbortError") return;
+                        }
+                    }
+                }
+                openShareModal();
+            } catch (err) {
+                openShareModal();
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = originalHTML; if (typeof lucide !== "undefined") lucide.createIcons(); }
+            }
+        }
+        function openShareModal() {
+            const dl = document.getElementById("share-download-png");
+            if (dl) dl.style.display = pendingShareBlob ? "" : "none";
+            const modal = document.getElementById("share-modal");
+            modal.classList.remove("hidden"); modal.classList.add("flex");
+        }
+        function closeShareModal() {
+            const modal = document.getElementById("share-modal");
+            modal.classList.add("hidden"); modal.classList.remove("flex");
+        }
+        function shareVia(platform) {
+            const { text, url } = getShareText();
+            const links = {
+                whatsapp: "https://wa.me/?text=" + encodeURIComponent(text + " " + url),
+                facebook: "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url) + "&quote=" + encodeURIComponent(text),
+                telegram: "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text),
+                x: "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text + " " + url)
+            };
+            if (links[platform]) window.open(links[platform], "_blank", "noopener");
+        }
+        async function copyShareText() {
+            const { text, url } = getShareText();
+            try { await navigator.clipboard.writeText(text + " " + url); showToast("Teks kongsi disalin.", "success"); }
+            catch (e) { showToast("Tidak dapat salin. Salin manual dari bar alamat.", "error"); }
+        }
+        function downloadSharePng() {
+            if (!pendingShareBlob) { showToast("Gambar OPR belum disediakan. Cuba lagi.", "error"); return; }
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(pendingShareBlob);
+            a.download = pendingShareFilename;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            showToast("Gambar OPR dimuat turun — lampirkan dalam aplikasi media sosial.", "success");
+        }
+
+
+        // =========================================================================
+        // VIDEO & KOD QR (Google Drive + Apps Script)
+        // =========================================================================
+        const VIDEO_API_URL_DEFAULT = "";
+        const VIDEO_CHUNK_SIZE = 2 * 1024 * 1024; // 2MB setiap bahagian
+        const VIDEO_MAX = 10;
+        const pendingVideoFiles = {};
+        function getVideoApiUrl() {
+            try { return (localStorage.getItem("opr_video_api_url") || "").trim() || VIDEO_API_URL_DEFAULT; } catch (e) { return VIDEO_API_URL_DEFAULT; }
+        }
+        function saveVideoApiUrl() {
+            const v = (document.getElementById("video-api-url-input").value || "").trim();
+            try { if (v) localStorage.setItem("opr_video_api_url", v); else localStorage.removeItem("opr_video_api_url"); } catch (e) {}
+            updateVideoApiStatus();
+            showToast(v ? "URL Web App Video disimpan." : "URL Web App Video dipadam.", "success");
+        }
+        function updateVideoApiStatus() {
+            const el = document.getElementById("video-api-status");
+            const inp = document.getElementById("video-api-url-input");
+            const url = getVideoApiUrl();
+            if (inp && document.activeElement !== inp) inp.value = url;
+            if (el) {
+                el.textContent = url ? "● Disambung ke Google Drive" : "● Belum disambung — tampal URL Web App (Apps Script)";
+                el.className = "text-[11px] font-bold " + (url ? "text-emerald-700" : "text-amber-700");
+            }
+        }
+        function formatVideoSize(bytes) {
+            if (!bytes) return "";
+            if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + " GB";
+            if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
+            return Math.max(1, Math.round(bytes / 1024)) + " KB";
+        }
+        function renderVideoList() {
+            const box = document.getElementById("video-list");
+            const counter = document.getElementById("step4-video-counter");
+            const vids = state.videos || [];
+            if (counter) counter.textContent = vids.length + " / " + VIDEO_MAX;
+            if (!box) return;
+            if (!vids.length) {
+                box.innerHTML = '<p class="text-[11px] text-slate-500 leading-relaxed">Belum ada video. Pilih video dari telefon — video dimuat naik ke Google Drive anda dan kod QR dijana automatik pada kertas OPR.</p>';
+            } else {
+                box.innerHTML = vids.map(v => {
+                    const statusText = v.status === "siap" ? "Siap — QR sedia" : (v.status === "gagal" ? "Gagal dimuat naik" : ("Memuat naik " + Math.round(v.progress || 0) + "%"));
+                    const bar = v.status === "memuat naik" ? '<div class="h-1.5 rounded-full bg-slate-100 mt-1 overflow-hidden"><div class="h-full bg-emerald-600 rounded-full" style="width:' + Math.round(v.progress || 0) + '%"></div></div>' : "";
+                    const openBtn = v.url ? '<a href="' + escapeHTML(v.url) + '" target="_blank" rel="noopener" class="px-2 py-1.5 rounded-lg bg-slate-100 text-[11px] font-bold text-slate-700 shrink-0 cursor-pointer">Buka</a>' : "";
+                    const retryBtn = (v.status === "gagal" && pendingVideoFiles[v.id]) ? '<button type="button" onclick="retryVideoUpload(\'' + v.id + '\')" class="px-2 py-1.5 rounded-lg bg-amber-100 text-[11px] font-bold text-amber-900 shrink-0 cursor-pointer">Cuba semula</button>' : "";
+                    return '<div class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5">'
+                        + '<span class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 text-base">🎬</span>'
+                        + '<div class="flex-1 min-w-0"><div class="text-xs font-bold text-slate-900 truncate">' + escapeHTML(v.name || "Video") + '</div>'
+                        + '<div class="text-[10px] text-slate-500">' + (v.size ? formatVideoSize(v.size) + " • " : "") + statusText + '</div>' + bar + '</div>'
+                        + openBtn + retryBtn
+                        + '<button type="button" onclick="removeVideo(\'' + v.id + '\')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0 cursor-pointer" title="Padam video"><i data-lucide="trash-2" class="w-4 h-4"></i></button>'
+                        + '</div>';
+                }).join("");
+            }
+            if (typeof lucide !== "undefined") lucide.createIcons();
+        }
+        async function videoApiPost(body) {
+            const url = getVideoApiUrl();
+            if (!url) throw new Error("URL Web App Video belum ditetapkan. Tampal URL dari Apps Script di Langkah 4.");
+            const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+            const txt = await res.text();
+            let data = null;
+            try { data = JSON.parse(txt); } catch (e) { throw new Error("Respons Apps Script bukan JSON. Semak URL Web App."); }
+            if (!res.ok || data.ok === false) throw new Error(data.error || ("Apps Script gagal (HTTP " + res.status + ")."));
+            return data;
+        }
+        async function fileSliceBase64(file, start, end) {
+            const buf = await file.slice(start, end).arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            let bin = "";
+            const CH = 0x8000;
+            for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+            return btoa(bin);
+        }
+        function handleVideoFiles(event) {
+            const files = Array.from(event.target.files || []);
+            event.target.value = "";
+            if (!files.length) return;
+            const room = VIDEO_MAX - (state.videos || []).length;
+            if (room <= 0) { showToast("Maksimum 10 video sahaja.", "info"); return; }
+            const picked = files.filter(f => (f.type || "").startsWith("video/") || /\.(mp4|mov|mkv|webm|avi|m4v)$/i.test(f.name)).slice(0, room);
+            if (picked.length < files.length) showToast("Sesetengah fail bukan video atau melebihi had 10 — hanya video diambil.", "info");
+            if (!getVideoApiUrl()) { showToast("Tampal URL Web App Video di Langkah 4 dahulu (Deploy Apps Script).", "error"); return; }
+            picked.forEach(file => {
+                const entry = { id: "vid_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7), name: file.name, size: file.size, mimeType: file.type || "video/mp4", url: "", fileId: "", qrDataUrl: "", status: "memuat naik", progress: 0 };
+                state.videos.push(entry);
+                renderVideoList();
+                uploadVideoFile(entry, file);
+            });
+        }
+        function retryVideoUpload(id) {
+            const entry = (state.videos || []).find(v => v.id === id);
+            const file = pendingVideoFiles[id];
+            if (!entry || !file) { showToast("Fail asal tiada lagi. Pilih semula video itu.", "error"); return; }
+            entry.status = "memuat naik"; entry.progress = 0;
+            renderVideoList();
+            uploadVideoFile(entry, file);
+        }
+        async function uploadVideoFile(entry, file) {
+            pendingVideoFiles[entry.id] = file;
+            try {
+                const init = await videoApiPost({ action: "initUpload", name: file.name, mimeType: file.type || "video/mp4", size: file.size });
+                const totalChunks = init.totalChunks;
+                for (let i = 0; i < totalChunks; i++) {
+                    if (entry.url) break;
+                    const start = i * VIDEO_CHUNK_SIZE;
+                    const data = await fileSliceBase64(file, start, Math.min(start + VIDEO_CHUNK_SIZE, file.size));
+                    for (let attempt = 0; attempt < 2; attempt++) {
+                        try {
+                            const r = await videoApiPost({ action: "uploadChunk", uploadId: init.uploadId, index: i, data });
+                            entry.progress = ((i + 1) / totalChunks) * 100;
+                            renderVideoList();
+                            if (r.done) { entry.url = r.viewLink; entry.fileId = r.fileId; }
+                            break;
+                        } catch (err) {
+                            if (attempt === 1) throw err;
+                            await new Promise(r => setTimeout(r, 1000));
+                        }
+                    }
+                }
+                if (!entry.url) {
+                    const list = await videoApiPost({ action: "listVideos" });
+                    const match = (list.videos || []).find(v => v.name === file.name);
+                    if (match) { entry.url = match.url; entry.fileId = match.fileId; }
+                }
+                if (!entry.url) throw new Error("Muat naik tidak lengkap. Cuba semula.");
+                entry.status = "siap"; entry.progress = 100;
+                delete pendingVideoFiles[entry.id];
+                await generateQrForVideo(entry);
+                renderVideoList(); renderA4Template();
+                showToast('Video "' + entry.name + '" siap — kod QR ditambah pada OPR.', "success");
+            } catch (err) {
+                entry.status = "gagal";
+                renderVideoList();
+                showToast("Gagal muat naik video: " + (err.message || err), "error");
+            }
+        }
+        function addVideoLink() {
+            const inp = document.getElementById("video-link-input");
+            const url = (inp.value || "").trim();
+            if (!/^https?:\/\//i.test(url)) { showToast("Tampal pautan video yang sah (mula dengan https://).", "error"); return; }
+            if ((state.videos || []).length >= VIDEO_MAX) { showToast("Maksimum 10 video sahaja.", "info"); return; }
+            let name = "Video " + ((state.videos || []).length + 1);
+            try { const u = new URL(url); const m = u.pathname.match(/[^/]+$/); if (m) name = decodeURIComponent(m[0]).replace(/[_+]/g, " "); } catch (e) {}
+            const entry = { id: "vid_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7), name, size: 0, mimeType: "", url, fileId: "", qrDataUrl: "", status: "siap", progress: 100 };
+            state.videos.push(entry);
+            inp.value = "";
+            generateQrForVideo(entry).then(() => { renderVideoList(); renderA4Template(); });
+            renderVideoList(); renderA4Template();
+            showToast("Pautan video ditambah — kod QR dijana.", "success");
+        }
+        async function removeVideo(id) {
+            const entry = (state.videos || []).find(v => v.id === id);
+            state.videos = (state.videos || []).filter(v => v.id !== id);
+            delete pendingVideoFiles[id];
+            renderVideoList(); renderA4Template();
+            if (entry && entry.fileId && getVideoApiUrl()) {
+                try { await videoApiPost({ action: "deleteVideo", fileId: entry.fileId }); } catch (e) {}
+            }
+        }
+        async function generateQrForVideo(v) {
+            if (!v.url) return;
+            if (typeof QRCode === "undefined") { showToast("Pustaka kod QR belum dimuat. Semak internet dan cuba lagi.", "error"); return; }
+            try {
+                v.qrDataUrl = await QRCode.toDataURL(v.url, { width: 220, margin: 1, errorCorrectionLevel: "M" });
+            } catch (e) {
+                showToast("Gagal jana kod QR untuk video ini.", "error");
+            }
+        }
+        function getVideoQrBandHeight(n) {
+            if (n === 1) return 172;
+            if (n === 2) return 164;
+            if (n <= 4) return 154;
+            if (n <= 6) return 146;
+            return 138;
+        }
+        function getVideoQrSize(n) {
+            return n === 1 ? 96 : (n === 2 ? 84 : (n <= 4 ? 72 : (n <= 6 ? 64 : 56)));
+        }
+        // Jalur auto hanya tunjuk QR yang masih "berlabuh". QR yang diseret keluar
+        // menjadi terapung (renderFloatingVideoQrs) dan tidak lagi dalam jalur.
+        function buildVideoQrBandHTML(palette, bandH) {
+            const all = (state.videos || []).filter(v => v.url);
+            const floatingCount = all.filter(v => v.qrX !== undefined && v.qrX !== null).length;
+            const vids = all.filter(v => v.qrX === undefined || v.qrX === null);
+            const resetBtn = floatingCount
+                ? '<button type="button" onclick="resetVideoQrPositions()" class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[10px] font-extrabold text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs">↩ Susun Auto Semula</button>'
+                : "";
+            if (!vids.length) {
+                if (!floatingCount) return "";
+                return '<div class="relative z-10 mx-8 mb-4 rounded-2xl border-2 px-3 py-2 flex items-center justify-center gap-2" style="border-color:' + palette.primary + '; background:rgba(255,255,255,0.88); height:' + bandH + 'px;">'
+                    + '<span class="text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background:' + palette.primary + ';">🎬 Kod QR Video</span>'
+                    + '<span class="text-[9.5px] font-bold text-slate-500">' + floatingCount + ' kod QR terapung di atas kertas — seret untuk susun</span>'
+                    + resetBtn
+                    + '</div>';
+            }
+            const n = all.length;
+            const qrPx = getVideoQrSize(n);
+            const cols = vids.length === 1 ? 1 : (vids.length === 2 ? 2 : (vids.length <= 4 ? 4 : (vids.length <= 6 ? 6 : 5)));
+            const items = vids.map((v) => {
+                const idx = all.findIndex(x => x.id === v.id);
+                const qrImg = v.qrDataUrl
+                    ? '<img src="' + v.qrDataUrl + '" alt="QR Video ' + (idx + 1) + '" style="width:' + qrPx + 'px;height:' + qrPx + 'px;" class="block pointer-events-none">'
+                    : '<div class="flex items-center justify-center text-[9px] font-bold text-slate-400 pointer-events-none" style="width:' + qrPx + 'px;height:' + qrPx + 'px;">QR...</div>';
+                const title = escapeHTML((v.name || ("Video " + (idx + 1))).replace(/\.[a-z0-9]+$/i, ""));
+                return '<div class="video-qr-docked flex flex-col items-center gap-1 min-w-0" onpointerdown="startVideoQrDrag(event, \'' + v.id + '\')" title="Seret untuk susun di mana-mana atas kertas">'
+                    + '<div class="bg-white rounded-lg border-2 p-1 shadow-2xs pointer-events-none" style="border-color:' + palette.primary + ';">' + qrImg + '</div>'
+                    + '<div class="text-[9px] leading-tight font-bold text-center uppercase truncate w-full pointer-events-none" style="color:' + palette.titleColor + ';">' + (idx + 1) + '. ' + title + '</div>'
+                    + '<div class="text-[8px] font-semibold text-slate-500 leading-none pointer-events-none">IMBAS UNTUK TONTON</div>'
+                    + '</div>';
+            }).join("");
+            return '<div class="relative z-10 mx-8 mb-4 rounded-2xl border-2 px-3 pt-2 pb-2.5" style="border-color:' + palette.primary + '; background:rgba(255,255,255,0.88); height:' + bandH + 'px;">'
+                + '<div class="flex items-center justify-center gap-2 mb-1.5">'
+                + '<span class="text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background:' + palette.primary + ';">🎬 Tonton Video Program</span>'
+                + '<span class="text-[9.5px] font-bold text-slate-500">Seret mana-mana QR untuk susun di atas kertas • Imbas untuk tonton</span>'
+                + resetBtn
+                + '</div>'
+                + '<div class="grid gap-2 items-start" style="grid-template-columns:repeat(' + cols + ', minmax(0, 1fr));">' + items + '</div>'
+                + '</div>';
+        }
+        // Lukis semua QR terapung di atas helaian A4 (dipanggil selepas renderA4Template).
+        function renderFloatingVideoQrs() {
+            const sheet = document.getElementById("opr-a4-sheet");
+            if (!sheet) return;
+            const all = (state.videos || []).filter(v => v.url);
+            const floating = all.filter(v => v.qrX !== undefined && v.qrX !== null);
+            const qrPx = getVideoQrSize(all.length);
+            floating.forEach(v => {
+                const el = document.createElement("div");
+                sheet.appendChild(el);
+                renderVideoQrFloat(el, v, qrPx);
+            });
+        }
+        function renderVideoQrFloat(el, v, qrPx) {
+            const all = (state.videos || []).filter(x => x.url);
+            const idx = all.findIndex(x => x.id === v.id);
+            const palette = getPaletteObj(state.currentDesign.paletteId);
+            el.className = "video-qr-float";
+            el.setAttribute("data-vid", v.id);
+            el.setAttribute("onpointerdown", "startVideoQrDrag(event, '" + v.id + "')");
+            el.style.cssText = "position:absolute; left:" + v.qrX + "px; top:" + v.qrY + "px; z-index:25; touch-action:none; cursor:grab;";
+            el.innerHTML = '<div class="bg-white rounded-lg border-2 p-1 shadow-lg pointer-events-none" style="border-color:' + palette.primary + ';">'
+                + (v.qrDataUrl
+                    ? '<img src="' + v.qrDataUrl + '" alt="QR Video" style="width:' + qrPx + 'px;height:' + qrPx + 'px;" class="block">'
+                    : '<div class="flex items-center justify-center text-[9px] font-bold text-slate-400" style="width:' + qrPx + 'px;height:' + qrPx + 'px;">QR...</div>')
+                + '</div>'
+                + '<div class="text-[9px] leading-tight font-bold text-center uppercase truncate pointer-events-none" style="color:' + palette.titleColor + '; max-width:' + (qrPx + 8) + 'px;">' + (idx + 1) + '. ' + escapeHTML((v.name || ("Video " + (idx + 1))).replace(/\.[a-z0-9]+$/i, "")) + '</div>'
+                + '<div class="text-[8px] font-semibold text-slate-500 leading-none text-center pointer-events-none">IMBAS UNTUK TONTON</div>';
+        }
+        // Seret QR: dari jalur atau yang sudah terapung — lepas di mana-mana atas kertas.
+        let videoQrDrag = null;
+        function startVideoQrDrag(e, videoId) {
+            const v = (state.videos || []).find(x => x.id === videoId);
+            if (!v || !v.url) return;
+            e.preventDefault(); e.stopPropagation();
+            const sheet = document.getElementById("opr-a4-sheet");
+            if (!sheet) return;
+            const rect = sheet.getBoundingClientRect();
+            const scale = rect.width / 794 || 1;
+            const total = (state.videos || []).filter(x => x.url).length;
+            const qrPx = getVideoQrSize(total);
+            const px = (e.clientX - rect.left) / scale;
+            const py = (e.clientY - rect.top) / scale;
+            const wasDocked = (v.qrX === undefined || v.qrX === null);
+            let floatEl = null;
+            if (wasDocked) {
+                const bandItem = e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest(".video-qr-docked") : null;
+                if (bandItem) bandItem.style.visibility = "hidden";
+                v.qrX = Math.round(Math.max(0, Math.min(794 - qrPx, px - qrPx / 2)));
+                v.qrY = Math.round(Math.max(0, Math.min(1123 - (qrPx + 24), py - qrPx / 2)));
+                floatEl = document.createElement("div");
+                sheet.appendChild(floatEl);
+                renderVideoQrFloat(floatEl, v, qrPx);
+            } else {
+                floatEl = document.querySelector('.video-qr-float[data-vid="' + videoId + '"]');
+                if (!floatEl) return;
+            }
+            const startX = px, startY = py;
+            const origX = v.qrX, origY = v.qrY;
+            floatEl.classList.add("dragging");
+            videoQrDrag = { videoId, floatEl, wasDocked };
+            const onMove = (ev) => {
+                const x = (ev.clientX - rect.left) / scale;
+                const y = (ev.clientY - rect.top) / scale;
+                v.qrX = Math.round(Math.max(0, Math.min(794 - qrPx, origX + (x - startX))));
+                v.qrY = Math.round(Math.max(0, Math.min(1123 - (qrPx + 24), origY + (y - startY))));
+                floatEl.style.left = v.qrX + "px";
+                floatEl.style.top = v.qrY + "px";
+            };
+            const onUp = () => {
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+                window.removeEventListener("pointercancel", onUp);
+                videoQrDrag = null;
+                if (floatEl) floatEl.classList.remove("dragging");
+                if (wasDocked) renderA4Template();
+            };
+            window.addEventListener("pointermove", onMove);
+            window.addEventListener("pointerup", onUp);
+            window.addEventListener("pointercancel", onUp);
+        }
+        function resetVideoQrPositions() {
+            (state.videos || []).forEach(v => { delete v.qrX; delete v.qrY; });
+            renderA4Template();
+            showToast("Kod QR disusun semula secara automatik.", "info");
         }
 
         // =========================================================================
