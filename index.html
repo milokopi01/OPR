@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script>const GROQ_API_KEYS = ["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", "", "", "", ""]; const GROQ_API_KEY = GROQ_API_KEYS[0]; const GROQ_MODEL = "openai/gpt-oss-120b";</script>
-    <script>const VIDEO_API_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbyLfnSLyQBUV_bSd-qpLEWdiQ3t9aRl5H5lZ-bG6dnB-_hU-SGFg2MS6rYZCTOt7vjD/exec";</script>
+    <script>const VIDEO_API_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbx_GgyUbpQqN82DO8TiuSoQiNupB1pB835DIscrpULp7Ugmu2kUeNXrzruf-qVZT7uY/exec";</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#065f46">
     <meta name="description" content="Jana One Page Report (OPR) A4 dari catatan guru dengan AI — mesra telefon, boleh dipasang sebagai app.">
@@ -3427,9 +3427,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 Baca Catatan Guru di bawah dahulu. Catatan itu sahaja sudah cukup untuk jana OPR lengkap - itu maklumat paling minima. Medan lain ialah bonus sahaja.
 WAJIB DIISI - jana dari catatan, jangan kosongkan:
 - tajuk: jana tajuk program rasmi dari catatan, walaupun medan Tajuk asal kosong.
-- objektif: tepat ${objCount} poin, setiap poin 2 ayat (ayat utama + huraian ringkas yang menjelaskan kenapa dan kesannya), khusus tentang program dalam catatan, jumlah keseluruhan sekitar 90 hingga 120 patah perkataan.
-- ringkasanAktiviti: tepat ${aktCount} poin, setiap poin 2 hingga 3 ayat yang menghuraikan apa yang dilakukan, siapa yang terlibat, cara pelaksanaan dan kesannya, jumlah keseluruhan sekitar 150 hingga 190 patah perkataan.
-Tulis huraian yang cukup panjang supaya teks hampir memenuhi kad Objektif dan Ringkasan Aktiviti dalam A4, tetapi jangan sampai melimpah keluar dari satu muka surat A4 bersama ${state.targetPhotoCount} keping gambar.
+- objektif: tepat ${objCount} poin, setiap poin 1 hingga 2 ayat PENDEK, jumlah keseluruhan sekitar 45 hingga 65 patah perkataan.
+- ringkasanAktiviti: tepat ${aktCount} poin, setiap poin 1 hingga 2 ayat PENDEK, jumlah keseluruhan sekitar 80 hingga 110 patah perkataan.
+Teks mesti muat selesa dalam kad A4 bersama ${state.targetPhotoCount} keping gambar — lebih baik pendek dan tepat daripada panjang dan mengarut.
+BAHASA MELAYU MALAYSIA YANG TEPAT (WAJIB — tulis seperti guru menulis laporan, bukan seperti robot):
+- Ayat pendek dan terus: satu idea, satu ayat. Elak ayat panjang bersambung dengan banyak koma atau koma bertitik.
+- Guna "murid" untuk murid sekolah (jangan campur "pelajar" dan "murid" dalam satu OPR).
+- Guna "dalam kalangan" (bukan "di kalangan") dan "antara" (bukan "di antara").
+- Guna istilah Melayu: "menggelecek" (bukan "dribbling"), "hantaran", "tembakan", "kawalan bola".
+- Jangan guna ayat pengisi yang kabur seperti "ini akan menyumbang kepada...", "kesedaran ini memperkukuh...", "menyokong perkembangan sahsiah yang positif". Tulis apa yang murid buat dan apa yang berlaku sahaja.
+- Jangan reka fakta: jangan tambah tempoh ("selama dua jam"), kelas ("kelas 1 hingga 6"), tarikh, atau peraturan yang tiada dalam catatan guru.
+- Ejaan dan tatabahasa ikut Dewan Bahasa dan Pustaka.
 BOLEH KOSONG - ekstrak sahaja, jangan reka:
 - tarikh, masa, tempat, sasaran: ambil dari catatan atau medan guru jika ada. Jika tiada langsung, letak "" (rentetan kosong). Jangan isi tarikh, masa atau tempat contoh, dan jangan reka nama penceramah, agensi atau bilangan peserta.
 Jangan guna ayat generik yang boleh dipakai untuk mana-mana program. Jika catatan sangat ringkas, tulis objektif dan aktiviti umum yang berkaitan dengan jenis program itu, berdasarkan perkataan guru itu sendiri.`;
@@ -3565,7 +3573,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                     groqError = r1.error || "AI gagal.";
                 } else {
                     groqError = r1.error || "AI gagal.";
-                    const r2 = await callGroqOnce(" JAWAPAN TADI DITOLAK: " + groqError + " Jana semula. Tajuk, Objektif dan Ringkasan Aktiviti WAJIB diisi dari catatan guru - jangan kosongkan ketiga-tiganya. Hanya Tarikh, Masa, Tempat dan Sasaran sahaja boleh kosong jika tiada dalam catatan.");
+                    const r2 = await callGroqOnce(" JAWAPAN TADI DITOLAK: " + groqError + " Jana semula. Tajuk, Objektif dan Ringkasan Aktiviti WAJIB diisi dari catatan guru - jangan kosongkan ketiga-tiganya. Hanya Tarikh, Masa, Tempat dan Sasaran sahaja boleh kosong jika tiada dalam catatan. Guna ayat pendek dan bahasa Melayu Malaysia yang tepat (dalam kalangan, murid, menggelecek — bukan istilah Inggeris).");
                     if (r2.data) generatedData = r2.data; else groqError = r2.error || groqError;
                 }
             } catch (err) {
