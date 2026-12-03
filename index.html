@@ -335,6 +335,11 @@
                     <span id="report-history-badge" class="hidden text-[10px] font-bold bg-emerald-700 text-white px-1.5 py-0.2 rounded-full">0</span>
                 </button>
 
+                <button onclick="openGroqModal()" class="hdr-action inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-95 rounded-xl transition cursor-pointer" title="Tetapan AI">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-emerald-700"></i>
+                    <span class="hidden lg:inline">Tetapan AI</span>
+                </button>
+
                 <button onclick="openSchoolModal()" class="hdr-action inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-95 rounded-xl transition cursor-pointer" title="Tetapan Logo & Identiti Sekolah">
                     <i data-lucide="school" class="w-4 h-4 text-emerald-700"></i>
                     <span class="hidden md:inline">Sekolah</span>
@@ -358,6 +363,7 @@
         <button onclick="openReportHistoryModal(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl cursor-pointer"><i data-lucide="folder-clock" class="w-4 h-4 text-emerald-700"></i>Rekod OPR</button>
         <button onclick="openSchoolModal(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl cursor-pointer"><i data-lucide="school" class="w-4 h-4 text-emerald-700"></i>Sekolah</button>
         <button onclick="resetForNewOPR(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-rose-700 bg-rose-50 rounded-xl cursor-pointer"><i data-lucide="file-plus-2" class="w-4 h-4"></i>OPR Baru</button>
+        <button onclick="openGroqModal(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl cursor-pointer"><i data-lucide="sparkles" class="w-4 h-4 text-emerald-700"></i>Tetapan AI</button>
     </div>
 
     <!-- Bekas Notifikasi Toast (Tanpa alert()) -->
@@ -428,7 +434,7 @@
                 </div>
 
                 <!-- Status AI (Mesra Telefon) -->
-                <div id="groq-box" class="rounded-xl p-3 border border-emerald-200 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div id="groq-box" class="hidden rounded-xl p-3 border border-emerald-200 bg-emerald-50/70 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span class="flex items-center gap-2 font-bold text-emerald-900 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
                         <span>AI sedia membantu.</span>
@@ -640,6 +646,18 @@
                     </div>
                     <div id="quick-design-history-strip" class="flex items-center gap-2 overflow-x-auto thin-scrollbar pb-1">
                         <!-- Kad mini History Design dijana di sini -->
+                    </div>
+                </div>
+
+                <!-- Pilih Jenis OPR (5) & Warna (10) — terus tukar, tanpa perlu Jana -->
+                <div id="direct-design-picker" class="pt-2 border-t border-slate-100 space-y-2.5">
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-600 mb-1.5">Pilih Jenis OPR (5) &mdash; terus tukar, tanpa perlu Jana</div>
+                        <div id="direct-layout-picker" class="flex items-center gap-2 overflow-x-auto thin-scrollbar pb-1"></div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-600 mb-1.5">Pilih Warna (10) &mdash; setiap warna gabungan 3 warna</div>
+                        <div id="direct-palette-picker" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2"></div>
                     </div>
                 </div>
             </div>
@@ -869,6 +887,7 @@
                 <div id="groq-test-result" class="hidden text-xs font-semibold rounded-xl px-3 py-2.5"></div>
             </div>
             <div class="pt-2 flex justify-end gap-2">
+                <button onclick="testGroqConnection()" class="px-4 py-2.5 text-xs font-bold text-emerald-800 bg-white border border-emerald-300 hover:bg-emerald-50 rounded-xl cursor-pointer">Uji Sambungan</button>
                 <button onclick="closeGroqModal()" class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
                 <button onclick="saveGroqSettings()" class="px-4 py-2.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl cursor-pointer">Simpan Tetapan AI</button>
             </div>
@@ -951,6 +970,7 @@
             {
                 id: "olive-classic",
                 name: "Hijau Zaitun Klasik",
+                trio: ["#4b701d", "#5f882b", "#243b25"],
                 primary: "#4b701d",
                 secondary: "#5f882b",
                 frame: "#567d24",
@@ -966,6 +986,7 @@
             {
                 id: "royal-navy",
                 name: "Biru Diraja KPM",
+                trio: ["#1e3a8a", "#2563eb", "#0f172a"],
                 primary: "#1e3a8a",
                 secondary: "#2563eb",
                 frame: "#1d4ed8",
@@ -979,23 +1000,9 @@
                 pattern: "geometric"
             },
             {
-                id: "emerald-corp",
-                name: "Zamrud Korporat",
-                primary: "#065f46",
-                secondary: "#059669",
-                frame: "#047857",
-                dark: "#022c22",
-                bgGradient: "linear-gradient(180deg, #ecfdf5 0%, #f7fee7 50%, #d1fae5 100%)",
-                surface: "#ecfdf5",
-                cardBg: "rgba(255,255,255,0.85)",
-                layer1: "#a7f3d0",
-                layer2: "#6ee7b7",
-                titleColor: "#064e3b",
-                pattern: "wave"
-            },
-            {
                 id: "academic-maroon",
                 name: "Merah Marun Akademik",
+                trio: ["#881337", "#be123c", "#4c0519"],
                 primary: "#881337",
                 secondary: "#be123c",
                 frame: "#9f1239",
@@ -1011,6 +1018,7 @@
             {
                 id: "executive-gold",
                 name: "Emas & Arang Eksekutif",
+                trio: ["#92400e", "#b45309", "#1c1917"],
                 primary: "#92400e",
                 secondary: "#b45309",
                 frame: "#78350f",
@@ -1026,6 +1034,7 @@
             {
                 id: "modern-teal",
                 name: "Teal Inovasi",
+                trio: ["#115e59", "#0d9488", "#042f2e"],
                 primary: "#115e59",
                 secondary: "#0d9488",
                 frame: "#0f766e",
@@ -1041,6 +1050,7 @@
             {
                 id: "regal-purple",
                 name: "Ungu Perdana",
+                trio: ["#581c87", "#7e22ce", "#3b0764"],
                 primary: "#581c87",
                 secondary: "#7e22ce",
                 frame: "#6b21a8",
@@ -1056,6 +1066,7 @@
             {
                 id: "terracotta-warm",
                 name: "Terracotta Harmoni",
+                trio: ["#9a3412", "#c2410c", "#431407"],
                 primary: "#9a3412",
                 secondary: "#c2410c",
                 frame: "#9a3412",
@@ -1071,6 +1082,7 @@
             {
                 id: "azure-sky",
                 name: "Biru Langit Bestari",
+                trio: ["#0369a1", "#0284c7", "#082f49"],
                 primary: "#0369a1",
                 secondary: "#0284c7",
                 frame: "#0369a1",
@@ -1086,6 +1098,7 @@
             {
                 id: "minimalist-slate",
                 name: "Kelabu Rasmi Moden",
+                trio: ["#334155", "#475569", "#0f172a"],
                 primary: "#334155",
                 secondary: "#475569",
                 frame: "#334155",
@@ -1099,23 +1112,9 @@
                 pattern: "editorial"
             },
             {
-                id: "rose-gold",
-                name: "Mawar Eksklusif",
-                primary: "#9d174d",
-                secondary: "#db2777",
-                frame: "#be185d",
-                dark: "#500724",
-                bgGradient: "linear-gradient(180deg, #fdf2f8 0%, #fffbfd 52%, #fce7f3 100%)",
-                surface: "#fdf2f8",
-                cardBg: "rgba(255,255,255,0.88)",
-                layer1: "#fbcfe8",
-                layer2: "#f9a8d4",
-                titleColor: "#4a044e",
-                pattern: "wave"
-            },
-            {
                 id: "forest-pine",
                 name: "Rimba Tropika",
+                trio: ["#14532d", "#15803d", "#052e16"],
                 primary: "#14532d",
                 secondary: "#15803d",
                 frame: "#166534",
@@ -1649,7 +1648,43 @@
             if (typeof lucide !== "undefined") lucide.createIcons();
         }
 
+        function renderDirectPickers() {
+            const layoutEl = document.getElementById("direct-layout-picker");
+            if (layoutEl) {
+                layoutEl.innerHTML = OPR_LAYOUTS.map(l => {
+                    const active = state.currentDesign.layoutId === l.id;
+                    return `
+                        <button type="button" onclick="setManualLayout('${l.id}')"
+                            class="shrink-0 px-3 py-2 rounded-xl border text-xs font-extrabold whitespace-nowrap transition cursor-pointer ${
+                                active ? "border-slate-900 bg-slate-900 text-white shadow-xs" : "border-slate-200 bg-slate-50 hover:bg-white hover:border-slate-400 text-slate-700"
+                            }">${l.shortName}</button>
+                    `;
+                }).join("");
+            }
+            const paletteEl = document.getElementById("direct-palette-picker");
+            if (paletteEl) {
+                paletteEl.innerHTML = OPR_PALETTES.map(pal => {
+                    const active = state.currentDesign.paletteId === pal.id;
+                    const trio = pal.trio || [pal.primary, pal.secondary, pal.dark];
+                    return `
+                        <button type="button" onclick="setManualPalette('${pal.id}')"
+                            class="p-2 rounded-xl border flex flex-col items-start gap-1.5 transition cursor-pointer ${
+                                active ? "border-slate-900 bg-slate-100 ring-2 ring-slate-900/15" : "border-slate-200 bg-white hover:border-slate-400"
+                            }">
+                            <span class="w-full h-5 rounded-md overflow-hidden flex border border-black/10">
+                                <span class="flex-1 h-full" style="background:${trio[0]}"></span>
+                                <span class="flex-1 h-full" style="background:${trio[1]}"></span>
+                                <span class="flex-1 h-full" style="background:${trio[2]}"></span>
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-700 truncate w-full text-left">${pal.name}</span>
+                        </button>
+                    `;
+                }).join("");
+            }
+        }
+
         function renderQuickDesignHistoryStrip() {
+            renderDirectPickers();
             const strip = document.getElementById("quick-design-history-strip");
             if (!strip) return;
 
@@ -1795,9 +1830,7 @@
                                 active ? "border-slate-900 bg-slate-100 ring-2 ring-slate-900/15" : "border-slate-200 bg-white hover:border-slate-400"
                             }">
                             <div class="w-full h-5 rounded-md overflow-hidden flex border border-black/10">
-                                <span class="w-1/2 h-full" style="background:${p.primary}"></span>
-                                <span class="w-1/4 h-full" style="background:${p.secondary}"></span>
-                                <span class="w-1/4 h-full" style="background:${p.surface}"></span>
+                                ${(p.trio || [p.primary, p.secondary, p.dark]).map(c => `<span class="flex-1 h-full" style="background:${c}"></span>`).join("")}
                             </div>
                             <span class="text-[10px] font-bold text-slate-700 truncate w-full text-left">${p.name}</span>
                         </button>
@@ -2112,11 +2145,11 @@
             const maxColBullets = Math.max(d.objektif?.length || 1, d.aktiviti?.length || 1);
             const totalBullets = (d.objektif?.length || 1) + (d.aktiviti?.length || 1);
             const sideBySideBulletClass = maxColBullets >= 5
-                ? "text-[11px] leading-[1.32] space-y-1"
-                : (maxColBullets === 4 ? "text-[11.5px] leading-[1.36] space-y-1" : "text-[12px] leading-[1.4] space-y-1.5");
+                ? "text-[11.5px] leading-[1.5] space-y-2"
+                : (maxColBullets === 4 ? "text-[12px] leading-[1.5] space-y-2" : "text-[12.5px] leading-[1.55] space-y-2");
             const stackedBulletClass = totalBullets >= 8
-                ? "text-[11px] leading-[1.3] space-y-0.5"
-                : (totalBullets >= 6 ? "text-[11.5px] leading-[1.34] space-y-1" : "text-[12px] leading-[1.38] space-y-1");
+                ? "text-[11.5px] leading-[1.45] space-y-1.5"
+                : (totalBullets >= 6 ? "text-[12px] leading-[1.5] space-y-1.5" : "text-[12.5px] leading-[1.5] space-y-1.5");
 
             // Tinggi Galeri Gambar BESAR & PUAS DILIHAT (~460px - 485px!)
             const bigGalleryHeight = count === 1 ? 450 : (count <= 3 ? 445 : 475);
@@ -2242,9 +2275,7 @@
                     <div class="relative z-10 flex-1 flex flex-col min-h-0">
                         <!-- Banner Atas Kompak -->
                         <div class="px-8 pt-4 pb-6 text-white flex items-center gap-3.5" style="background: linear-gradient(135deg, ${palette.primary} 0%, ${palette.dark} 100%);">
-                            <div class="bg-white/95 p-1.5 rounded-xl shadow-sm shrink-0">
-                                ${renderLogoWidgetHTML(palette, 50, false)}
-                            </div>
+                            ${renderLogoWidgetHTML(palette, 50, false)}
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-widest bg-white/20 text-white">ONE PAGE REPORT</span>
@@ -2448,9 +2479,7 @@
                         <!-- Pengepala Geometri Serong Kompak (Logo 50px!) -->
                         <div class="flex items-center justify-between gap-3 text-white">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="bg-white/95 p-1.5 rounded-xl shadow-xs shrink-0">
-                                    ${renderLogoWidgetHTML(palette, 48, false)}
-                                </div>
+                                ${renderLogoWidgetHTML(palette, 48, false)}
                                 <div class="min-w-0">
                                     <div id="preview-school-name" contenteditable="true" data-placeholder="KOD | NAMA SEKOLAH" class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-extrabold uppercase tracking-wider mb-0.5">${escapeHTML(d.schoolName)}</div>
                                     <div id="preview-tajuk" ${editableAttr("tajuk")} data-placeholder="TAJUK PROGRAM DI SINI" class="text-[16px] font-black uppercase leading-snug text-white drop-shadow-2xs">${escapeHTML(d.tajuk)}</div>
@@ -3113,8 +3142,9 @@
 Baca Catatan Guru di bawah dahulu. Catatan itu sahaja sudah cukup untuk jana OPR lengkap - itu maklumat paling minima. Medan lain ialah bonus sahaja.
 WAJIB DIISI - jana dari catatan, jangan kosongkan:
 - tajuk: jana tajuk program rasmi dari catatan, walaupun medan Tajuk asal kosong.
-- objektif: tepat ${objCount} poin, 1 ayat padat setiap satu, khusus tentang program dalam catatan.
-- ringkasanAktiviti: tepat ${aktCount} poin, jumlah keseluruhan sekitar 45 hingga 75 patah perkataan sahaja supaya muat pada 1 muka surat A4 bersama ${state.targetPhotoCount} keping gambar.
+- objektif: tepat ${objCount} poin, setiap poin 2 ayat (ayat utama + huraian ringkas yang menjelaskan kenapa dan kesannya), khusus tentang program dalam catatan, jumlah keseluruhan sekitar 90 hingga 120 patah perkataan.
+- ringkasanAktiviti: tepat ${aktCount} poin, setiap poin 2 hingga 3 ayat yang menghuraikan apa yang dilakukan, siapa yang terlibat, cara pelaksanaan dan kesannya, jumlah keseluruhan sekitar 150 hingga 190 patah perkataan.
+Tulis huraian yang cukup panjang supaya teks hampir memenuhi kad Objektif dan Ringkasan Aktiviti dalam A4, tetapi jangan sampai melimpah keluar dari satu muka surat A4 bersama ${state.targetPhotoCount} keping gambar.
 BOLEH KOSONG - ekstrak sahaja, jangan reka:
 - tarikh, masa, tempat, sasaran: ambil dari catatan atau medan guru jika ada. Jika tiada langsung, letak "" (rentetan kosong). Jangan isi tarikh, masa atau tempat contoh, dan jangan reka nama penceramah, agensi atau bilangan peserta.
 Jangan guna ayat generik yang boleh dipakai untuk mana-mana program. Jika catatan sangat ringkas, tulis objektif dan aktiviti umum yang berkaitan dengan jenis program itu, berdasarkan perkataan guru itu sendiri.`;
@@ -3173,8 +3203,8 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                     const payload = {
                         model: modelToTry,
                         temperature: 0.3,
-                        max_completion_tokens: 3000,
-                        max_tokens: 3000,
+                        max_completion_tokens: 4000,
+                        max_tokens: 4000,
                         reasoning_effort: "low",
                         include_reasoning: false,
                         response_format: { type: "json_object" },
