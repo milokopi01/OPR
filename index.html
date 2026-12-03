@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script>const GROQ_API_KEYS = ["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", "", "", "", ""]; const GROQ_API_KEY = GROQ_API_KEYS[0]; const GROQ_MODEL = "openai/gpt-oss-120b";</script>
-    <script>const VIDEO_API_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbyLfnSLyQBUV_bSd-qpLEWdiQ3t9aRl5H5lZ-bG6dnB-_hU-SGFg2MS6rYZCTOt7vjD/exec";</script>
+    <script>const VIDEO_API_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbx_GgyUbpQqN82DO8TiuSoQiNupB1pB835DIscrpULp7Ugmu2kUeNXrzruf-qVZT7uY/exec";</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#065f46">
     <meta name="description" content="Jana One Page Report (OPR) A4 dari catatan guru dengan AI — mesra telefon, boleh dipasang sebagai app.">
@@ -1368,6 +1368,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         document.addEventListener("visibilitychange", () => { if (document.hidden) saveDraftNow(); });
         window.addEventListener("pagehide", () => { saveDraftNow(); });
 
+        // Fon web yang lewat dimuat boleh mengubah tinggi teks — lukis semula sekali bila fon sedia.
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                if (!a4FontsRefitDone) { a4FontsRefitDone = true; renderA4Template(); }
+            }).catch(() => {});
+        }
+
         window.addEventListener("resize", adjustCanvasScale);
         window.addEventListener("orientationchange", () => setTimeout(adjustCanvasScale, 150));
         if (window.visualViewport) window.visualViewport.addEventListener("resize", adjustCanvasScale);
@@ -2349,9 +2356,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }
         }
 
+        // --- Muat A4 tepat: pelarasan automatik supaya isi sentiasa muat 1 muka surat ---
+        let a4Fit = { galleryShrink: 0, topShrink: 0, fontStep: 0 };
+        let a4FitAdjusting = false;
+        let a4FitPass = 0;
+        let a4LastMetrics = { galleryH: 445, topH: 242, useLFrame: false };
+        let a4FontsRefitDone = false;
+
         function renderA4Template() {
             const sheet = document.getElementById("opr-a4-sheet");
             if (!sheet) return;
+            // Lukisan peringkat atas sentiasa mula dari sifar — pelarasan dikira
+            // semula dari ukuran sebenar setiap kali (isi berubah -> muat berubah).
+            if (!a4FitAdjusting) { a4Fit = { galleryShrink: 0, topShrink: 0, fontStep: 0 }; a4FitPass = 0; }
 
             const palette = getPaletteObj(state.currentDesign.paletteId);
             const layoutId = state.currentDesign.layoutId;
@@ -2359,25 +2376,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const radius = state.currentDesign.photoRadius ?? 6;
             const count = state.targetPhotoCount;
             const d = state.oprData;
+            const useLFrame = layoutId === "klasik-kpm" && (count === 4 || count === 5) && variant === 0;
 
             // Pelarasan saiz teks pintar supaya walaupun 5 poin Objektif + 5 poin Aktiviti tetap muat 1 muka surat A4
             const maxColBullets = Math.max(d.objektif?.length || 1, d.aktiviti?.length || 1);
             const totalBullets = (d.objektif?.length || 1) + (d.aktiviti?.length || 1);
-            const sideBySideBulletClass = maxColBullets >= 5
+            let sideBySideBulletClass = maxColBullets >= 5
                 ? "text-[11.5px] leading-[1.5] space-y-2"
                 : (maxColBullets === 4 ? "text-[12px] leading-[1.5] space-y-2" : "text-[12.5px] leading-[1.55] space-y-2");
-            const stackedBulletClass = totalBullets >= 8
+            let stackedBulletClass = totalBullets >= 8
                 ? "text-[11.5px] leading-[1.45] space-y-1.5"
                 : (totalBullets >= 6 ? "text-[12px] leading-[1.5] space-y-1.5" : "text-[12.5px] leading-[1.5] space-y-1.5");
+            // Langkah terakhir muat-A4: fon poin paling kecil.
+            if (a4Fit.fontStep > 0) {
+                sideBySideBulletClass = "text-[11px] leading-[1.45] space-y-1.5";
+                stackedBulletClass = "text-[11px] leading-[1.4] space-y-1";
+            }
 
             // Video sedia ada: jalur QR di bawah perlukan ruang — galeri mengecil sama banyak.
             // Video yang sudah diseret keluar (terapung) tidak lagi ambil ruang jalur.
             const readyVideos = (state.videos || []).filter(v => v.url);
             const dockedVideos = readyVideos.filter(v => v.qrX === undefined || v.qrX === null);
-            const qrBandH = dockedVideos.length ? getVideoQrBandHeight(dockedVideos.length) : (readyVideos.length ? 34 : 0);
+            const qrBandH = dockedVideos.length ? getVideoQrBandHeight(dockedVideos.length) : 0;
             // Tinggi Galeri Gambar BESAR & PUAS DILIHAT (~460px - 485px!)
-            const bigGalleryHeight = Math.max(300, (count === 1 ? 450 : (count <= 3 ? 445 : 475)) - qrBandH);
-            const lframeTopH = Math.max(170, 242 - Math.ceil(qrBandH / 2));
+            const bigGalleryHeight = Math.max(180, (count === 1 ? 450 : (count <= 3 ? 445 : 475)) - qrBandH - a4Fit.galleryShrink);
+            const lframeTopH = Math.max(140, 242 - Math.ceil(qrBandH / 2) - a4Fit.topShrink);
             const lframeSideH = Math.max(150, (count === 4 ? 320 : 222) - Math.floor(qrBandH / 2));
 
             sheet.style.background = palette.bgGradient;
@@ -2391,7 +2414,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             // REKA LETAK 1: KLASIK SPLIT KPM (Header Kompak + Gambar Besar)
             // =========================================================
             if (layoutId === "klasik-kpm") {
-                const useLFrame = (count === 4 || count === 5) && variant === 0;
                 let collageAndContentHTML = "";
 
                 if (useLFrame) {
@@ -2405,7 +2427,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                 <div id="canvas-slot-2" class="photo-slot h-[${lframeTopH}px]" style="${rStyle}" onclick="handleSlotClick(event, 2)"></div>
                             </div>
                             <!-- Bawah: Objektif & Aktiviti di Kiri + Gambar Sisi Besar di Kanan -->
-                            <div class="flex items-start justify-between gap-4 flex-1 min-h-0">
+                            <div class="flex items-stretch justify-between gap-4 flex-1 min-h-0">
                                 <div class="flex-1 pt-3 pr-1 space-y-2.5">
                                     <div>
                                         <div class="text-white px-4 py-1 rounded-full text-[12px] font-extrabold uppercase tracking-wider shadow-2xs mb-1.5 w-[92%]" style="background:${palette.secondary};">OBJEKTIF PROGRAM</div>
@@ -2417,8 +2439,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                     </div>
                                 </div>
                                 <div class="w-[272px] shrink-0 px-2 pb-2 pt-0 flex flex-col gap-2 shadow-sm" style="background:${palette.frame}; border-radius: 0 0 ${radius + 4}px ${radius + 4}px;">
-                                    <div id="canvas-slot-3" class="photo-slot h-[${lframeSideH}px]" style="${rStyle}" onclick="handleSlotClick(event, 3)"></div>
-                                    ${count === 5 ? `<div id="canvas-slot-4" class="photo-slot h-[${lframeSideH}px]" style="${rStyle}" onclick="handleSlotClick(event, 4)"></div>` : ""}
+                                    <div id="canvas-slot-3" class="photo-slot flex-1 min-h-0" style="min-height:${lframeSideH}px; ${rStyle}" onclick="handleSlotClick(event, 3)"></div>
+                                    ${count === 5 ? `<div id="canvas-slot-4" class="photo-slot flex-1 min-h-0" style="min-height:${lframeSideH}px; ${rStyle}" onclick="handleSlotClick(event, 4)"></div>` : ""}
                                 </div>
                             </div>
                         </div>
@@ -2760,6 +2782,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }
 
             if (readyVideos.length) bodyHTML += buildVideoQrBandHTML(palette, qrBandH);
+            a4LastMetrics = { galleryH: bigGalleryHeight, topH: lframeTopH, useLFrame };
 
             sheet.innerHTML = `
                 <svg id="opr-bg-svg" width="794" height="1123" class="absolute top-0 left-0 w-[794px] h-[1123px] pointer-events-none z-0" viewBox="0 0 794 1123">
@@ -2773,6 +2796,33 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             renderFloatingVideoQrs();
             if (typeof lucide !== "undefined") lucide.createIcons();
             scheduleDraftSave();
+            fitA4AfterRender();
+        }
+
+        // Ukur helaian selepas lukis: jika isi melebihi 1123px (A4), kecilkan
+        // galeri / baris atas / fon dan lukis semula (maks 3 pusingan).
+        function fitA4AfterRender() {
+            const sheet = document.getElementById("opr-a4-sheet");
+            if (!sheet || a4FitPass >= 3) return;
+            const over = sheet.scrollHeight - 1123;
+            if (over <= 4) return;
+            const m = a4LastMetrics || {};
+            let changed = false;
+            if (m.useLFrame) {
+                const canShrinkTop = Math.max(0, (m.topH || 242) - 140);
+                const take = Math.min(over, canShrinkTop);
+                if (take > 0) { a4Fit.topShrink += take; changed = true; }
+                else if (!a4Fit.fontStep) { a4Fit.fontStep = 1; changed = true; }
+            } else {
+                const canShrinkGallery = Math.max(0, (m.galleryH || 445) - 180);
+                const take = Math.min(over, canShrinkGallery);
+                if (take > 0) { a4Fit.galleryShrink += take; changed = true; }
+                else if (!a4Fit.fontStep) { a4Fit.fontStep = 1; changed = true; }
+            }
+            if (!changed) return;
+            a4FitPass++;
+            a4FitAdjusting = true;
+            try { renderA4Template(); } finally { a4FitAdjusting = false; }
         }
 
         function bindA4InlineSync() {
@@ -4766,14 +4816,9 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
             const resetBtn = floatingCount
                 ? '<button type="button" onclick="resetVideoQrPositions()" class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-[10px] font-extrabold text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs">↩ Susun Auto Semula</button>'
                 : "";
-            if (!vids.length) {
-                if (!floatingCount) return "";
-                return '<div class="relative z-10 mx-8 mb-4 rounded-2xl border-2 px-3 py-2 flex items-center justify-center gap-2" style="border-color:' + palette.primary + '; background:rgba(255,255,255,0.88); height:' + bandH + 'px;">'
-                    + '<span class="text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background:' + palette.primary + ';">🎬 Kod QR Video</span>'
-                    + '<span class="text-[9.5px] font-bold text-slate-500">' + floatingCount + ' kod QR terapung di atas kertas — seret untuk susun</span>'
-                    + resetBtn
-                    + '</div>';
-            }
+            // Tiada QR berlabuh — jalur tidak dilukis langsung (QR terapung kekal
+            // di atas kertas; susun semula masih boleh dari Langkah 4).
+            if (!vids.length) return "";
             const n = all.length;
             const qrPx = getVideoQrSize(n);
             const cols = vids.length === 1 ? 1 : (vids.length === 2 ? 2 : (vids.length <= 4 ? 4 : (vids.length <= 6 ? 6 : 5)));
