@@ -5,6 +5,15 @@
     <script>const GROQ_API_KEY = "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"; const GROQ_MODEL = "openai/gpt-oss-120b";</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#065f46">
+    <meta name="description" content="Jana One Page Report (OPR) A4 dari catatan guru dengan AI — mesra telefon, boleh dipasang sebagai app.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="OPR Pro">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <title>OPR Digital Pro — Auto-Design AI (Mesra Telefon)</title>
 
     <!-- Tailwind CSS -->
@@ -204,7 +213,7 @@
             background-position: 0 0, 0 8px, 8px -8px, -8px 0;
         }
 
-        /* Tatal nipis untuk jalur History Design */
+        /* Tatal nipis untuk jalur pemilih design */
         .thin-scrollbar::-webkit-scrollbar {
             height: 6px;
             width: 6px;
@@ -256,9 +265,9 @@
             nav.xl\:hidden { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
             nav.xl\:hidden button { min-height: 48px; font-size: 13px; }
             /* Modal jadi helaian bawah penuh pada telefon */
-            #design-history-modal, #school-modal, #report-history-modal, #groq-modal { align-items: flex-end !important; padding: 0 !important; }
-            #design-history-modal > div, #school-modal > div, #report-history-modal > div, #groq-modal > div { width: 100% !important; max-width: 100% !important; max-height: 92dvh !important; border-radius: 20px 20px 0 0 !important; }
-            #design-history-modal .overflow-y-auto, #report-history-modal .overflow-y-auto { -webkit-overflow-scrolling: touch; }
+            #school-modal, #report-history-modal, #groq-modal { align-items: flex-end !important; padding: 0 !important; }
+            #school-modal > div, #report-history-modal > div, #groq-modal > div { width: 100% !important; max-width: 100% !important; max-height: 92dvh !important; border-radius: 20px 20px 0 0 !important; }
+            #report-history-modal .overflow-y-auto { -webkit-overflow-scrolling: touch; }
             main { padding-left: 12px !important; padding-right: 12px !important; }
         }
         @media (max-width: 400px) {
@@ -317,18 +326,12 @@
                         <h1 class="font-extrabold text-slate-900 text-sm sm:text-base lg:text-lg leading-tight truncate">OPR Digital Pro</h1>
                         <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">Auto-Design AI</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 hidden md:block">Pilih Bil. Gambar (1–5) • Jana OPR & Auto-Design • Kunci Design Kegemaran</p>
+                    <p class="text-[11px] text-slate-500 hidden md:block">Pilih Bil. Gambar (1–5) • Jana OPR • Kunci Design Kegemaran</p>
                 </div>
             </div>
 
             <!-- Butang Tindakan Utama -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button onclick="openDesignHistoryModal()" class="hdr-action relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-95 rounded-xl transition cursor-pointer" title="Galeri & History Design">
-                    <i data-lucide="palette" class="w-4 h-4 text-indigo-600"></i>
-                    <span class="hidden lg:inline">History Design</span>
-                    <span id="design-history-badge" class="text-[10px] font-bold bg-indigo-600 text-white px-1.5 py-0.2 rounded-full">1</span>
-                </button>
-
                 <button onclick="openReportHistoryModal()" class="hdr-action relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-95 rounded-xl transition cursor-pointer" title="Sejarah Laporan OPR Penuh">
                     <i data-lucide="folder-clock" class="w-4 h-4 text-emerald-700"></i>
                     <span class="hidden lg:inline">Rekod OPR</span>
@@ -359,11 +362,11 @@
         </div>
     </header>
     <div id="mobile-menu" class="xl:hidden bg-white border-b border-slate-200 px-3 py-2 flex-wrap items-center gap-2 shadow-sm">
-        <button onclick="openDesignHistoryModal(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl cursor-pointer"><i data-lucide="palette" class="w-4 h-4 text-indigo-600"></i>History Design</button>
         <button onclick="openReportHistoryModal(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl cursor-pointer"><i data-lucide="folder-clock" class="w-4 h-4 text-emerald-700"></i>Rekod OPR</button>
         <button onclick="openSchoolModal(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl cursor-pointer"><i data-lucide="school" class="w-4 h-4 text-emerald-700"></i>Sekolah</button>
         <button onclick="resetForNewOPR(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-rose-700 bg-rose-50 rounded-xl cursor-pointer"><i data-lucide="file-plus-2" class="w-4 h-4"></i>OPR Baru</button>
         <button onclick="openGroqModal(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl cursor-pointer"><i data-lucide="sparkles" class="w-4 h-4 text-emerald-700"></i>Tetapan AI</button>
+        <button onclick="installPWA(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-emerald-700 rounded-xl cursor-pointer"><i data-lucide="smartphone" class="w-4 h-4"></i>Install App</button>
     </div>
 
     <!-- Bekas Notifikasi Toast (Tanpa alert()) -->
@@ -622,30 +625,9 @@
 
                     <!-- Butang Tukar Design & KUNCI DESIGN -->
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" onclick="shuffleDesignManually()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 active:scale-95 transition cursor-pointer" title="Jana rekabentuk templet lain secara rawak">
-                            <i data-lucide="dices" class="w-4 h-4"></i>
-                            <span>🎲 Tukar Design Lain</span>
-                        </button>
-
                         <button type="button" id="btn-lock-design-main" onclick="toggleDesignLock()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold transition active:scale-95 cursor-pointer">
                             <!-- Dikemas kini melalui updateLockDesignUI() -->
                         </button>
-                    </div>
-                </div>
-
-                <!-- Jalur Pantas History Design -->
-                <div id="preview-history-block" class="pt-2 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i>
-                            <span>History Design Terkini (Klik untuk guna semula, kunci jika dah cun!)</span>
-                        </span>
-                        <button type="button" onclick="openDesignHistoryModal()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer">
-                            Buka Galeri Penuh →
-                        </button>
-                    </div>
-                    <div id="quick-design-history-strip" class="flex items-center gap-2 overflow-x-auto thin-scrollbar pb-1">
-                        <!-- Kad mini History Design dijana di sini -->
                     </div>
                 </div>
 
@@ -733,63 +715,6 @@
     <!-- ==========================================
          MODAL 1: GALERI & HISTORY DESIGN + BINA DESIGN SENDIRI
          ========================================== -->
-    <div id="design-history-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-2">
-                <div>
-                    <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                        <i data-lucide="palette" class="w-5 h-5 text-indigo-600"></i>
-                        <span>History Design & Pengubahsuaian Templet OPR</span>
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Klik mana-mana design terdahulu untuk guna semula. Kalau dah cun, tekan <strong>Kunci Design</strong> untuk OPR akan datang!</p>
-                </div>
-                <button onclick="closeDesignHistoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5 bg-slate-50/70">
-                <!-- Bar Status Kunci Semasa dalam Modal -->
-                <div id="modal-lock-banner" class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <!-- Dikemas kini oleh updateLockDesignUI() -->
-                </div>
-
-                <!-- Pilihan Manual Struktur Layout & Warna -->
-                <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3.5">
-                    <div class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Ubah Suai Kombinasi Layout & Tema Warna Secara Manual</div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1.5">5 Struktur Reka Letak Rasmi (Layout):</label>
-                        <div id="manual-layout-picker" class="grid grid-cols-1 sm:grid-cols-5 gap-2"></div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1.5">5 Gaya Susunan Gambar:</label>
-                        <div id="manual-arrangement-picker" class="flex items-center gap-2 overflow-x-auto thin-scrollbar pb-1"></div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1.5">10 Palet Warna (Gabungan 3 Warna):</label>
-                        <div id="manual-palette-picker" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
-                    </div>
-                </div>
-
-                <!-- Senarai History Design Tersimpan -->
-                <div class="space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Senarai History Design Tersimpan (<span id="modal-design-count">0</span>)</h4>
-                        <button type="button" onclick="clearUnlockedDesignHistory()" class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">Kosongkan Sejarah Lama</button>
-                    </div>
-                    <div id="modal-design-history-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <!-- Dijana oleh JS -->
-                    </div>
-                </div>
-            </div>
-
-            <div class="p-3.5 sm:p-4 border-t border-slate-100 bg-white flex items-center justify-between gap-2">
-                <span class="text-[11px] text-slate-500">Teks & gambar anda kekal selamat walaupun menukar design.</span>
-                <button onclick="closeDesignHistoryModal()" class="px-4 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl cursor-pointer">Selesai</button>
-            </div>
-        </div>
-    </div>
-
     <!-- ==========================================
          MODAL 2: TETAPAN IDENTITI SEKOLAH & AUTO BUANG LATAR LOGO
          ========================================== -->
@@ -1538,7 +1463,7 @@
                 }
             } catch (e) {}
 
-            // Pastikan sekurang-kurangnya 1 rekod permulaan wujud dalam History Design
+            // Pastikan sekurang-kurangnya 1 rekod design permulaan wujud
             addDesignToHistory(state.currentDesign, false);
         }
 
@@ -1703,7 +1628,7 @@
                     step2Box.innerHTML = `
                         <div class="flex items-center gap-2 min-w-0">
                             <i data-lucide="wand-sparkles" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-                            <span class="truncate"><strong>Mod Auto-Design Aktif:</strong> Templet bertukar automatik setiap kali jana!</span>
+                            <span class="truncate"><strong>Design semasa:</strong> ${displayName} — pilih Jenis, Susunan &amp; Warna dalam kad Design.</span>
                         </div>
                         <button type="button" onclick="toggleDesignLock()" class="text-[11px] font-extrabold text-indigo-700 hover:underline shrink-0 cursor-pointer">Kunci Semasa</button>
                     `;
@@ -1812,8 +1737,9 @@
         }
 
         function openDesignHistoryModal() {
-            renderDesignHistoryModalContent();
             const modal = document.getElementById("design-history-modal");
+            if (!modal) return;
+            renderDesignHistoryModalContent();
             modal.classList.remove("hidden");
             modal.classList.add("flex");
         }
@@ -3168,7 +3094,7 @@
         }
 
         // =========================================================================
-        // 9. LANGKAH 2: PENJANAAN OPR AI + AUTO-DESIGN BERUBAH-UBAH
+        // 9. LANGKAH 2: PENJANAAN OPR AI (design dipilih pengguna dikekalkan)
         // =========================================================================
         async function generateOPRAndAutoDesign() {
             const btn = document.getElementById("btn-generate-ai");
@@ -3192,16 +3118,12 @@
             }
 
             btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menjana Teks OPR & Auto-Design...</span>`;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menjana Teks OPR...</span>`;
             if (typeof lucide !== "undefined") lucide.createIcons();
 
-            // 1. AUTO-DESIGN BERUBAH-UBAH (JIKA DESIGN TIDAK DIKUNCI)
-            if (!state.isDesignLocked) {
-                const nextDesign = generateFreshRandomDesign();
-                addDesignToHistory(nextDesign, true);
-            }
+            // Design yang dipilih pengguna dikekalkan — Jana hanya hasilkan teks OPR.
 
-            // 2. JANA KANDUNGAN TEKS OPR MENGGUNAKAN GROQ AI (openai/gpt-oss-120b)
+            // 1. JANA KANDUNGAN TEKS OPR MENGGUNAKAN GROQ AI (openai/gpt-oss-120b)
             // CATATAN SAHAJA SUDAH CUKUP. Medan lain bonus sahaja - hantar hanya yang diisi guru.
             const penyediaTyped = document.getElementById("input-penyedia").value.trim();
             const sekolahNama = state.oprData.schoolName || "";
@@ -3387,7 +3309,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
 
             state.oprData.aktiviti = generatedData.ringkasanAktiviti.slice(0, aktCount);
 
-            // Render keseluruhan kanvas A4, jalur History Design & simpan rekod
+            // Render keseluruhan kanvas A4 & simpan rekod
             renderPhotoCountSelector();
             renderA4Template();
             renderSidebarPhotoSlots();
@@ -3403,9 +3325,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 switchMobileTab("preview");
             }
 
-            const designMsg = state.isDesignLocked
-                ? `Design Dikunci (${getDesignDisplayName(state.currentDesign)}) dikekalkan`
-                : `Auto-Design: ${getDesignDisplayName(state.currentDesign)}`;
+            const designMsg = `Design ${getDesignDisplayName(state.currentDesign)} dikekalkan`;
             const missingFields = ["tarikh", "masa", "tempat", "sasaran"].filter(k => !state.oprData[k]);
             const missingMsg = missingFields.length
                 ? ` Maklumat tiada dalam catatan guru (${missingFields.join(", ")}) dibiarkan kosong oleh AI - sila isi manual di Langkah 2.`
@@ -4112,6 +4032,32 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 setTimeout(() => toast.remove(), 220);
             }, 3600);
         }
-    </script>
+    
+        // ===== PWA: daftar Service Worker + butang Install App =====
+        let deferredInstallPrompt = null;
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+        window.addEventListener("appinstalled", () => {
+            deferredInstallPrompt = null;
+            showToast("OPR Digital Pro berjaya dipasang sebagai app!", "success");
+        });
+        async function installPWA() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                if (choice && choice.outcome === "accepted") showToast("OPR Digital Pro sedang dipasang...", "success");
+                return;
+            }
+            showToast("Untuk install: Android/Chrome tekan menu ⋮ > Install app / Tambah ke skrin utama. iPhone (Safari) tekan Kongsi > Add to Home Screen.", "info");
+        }
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("sw.js").catch(() => {});
+            });
+        }
+</script>
 </body>
 </html>
