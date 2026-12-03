@@ -609,7 +609,7 @@
         <section id="panel-preview" class="hidden xl:flex xl:col-span-7 flex-col items-center w-full space-y-3">
 
             <!-- BAR KAWALAN AUTO-DESIGN, LOCK DESIGN & HISTORY DESIGN -->
-            <div id="preview-design-card" class="w-full bg-white rounded-2xl border border-slate-200 p-3 sm:p-3.5 shadow-xs space-y-2.5">
+            <div id="preview-design-card" class="hidden w-full bg-white rounded-2xl border border-slate-200 p-3 sm:p-3.5 shadow-xs space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <!-- Info Design Semasa -->
                     <div class="flex items-center gap-2 min-w-0">
@@ -656,6 +656,11 @@
                         <div id="direct-layout-picker" class="flex items-center gap-2 overflow-x-auto thin-scrollbar pb-1"></div>
                     </div>
                     <div>
+                        <div class="text-[11px] font-bold text-slate-600 mb-1.5">Pilih Susunan Gambar (5) &mdash; bebas daripada jenis &amp; warna</div>
+                        <div id="direct-arrangement-picker" class="flex items-center gap-2 overflow-x-auto thin-scrollbar pb-1"></div>
+                        <button type="button" onclick="applyScreenshotDesign()" class="mt-1.5 text-[11px] font-bold text-rose-700 hover:text-rose-900 underline cursor-pointer">↩ Guna design dalam gambar: Klasik KPM • Klasik L • Merah Marun</button>
+                    </div>
+                    <div>
                         <div class="text-[11px] font-bold text-slate-600 mb-1.5">Pilih Warna (10) &mdash; setiap warna gabungan 3 warna</div>
                         <div id="direct-palette-picker" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2"></div>
                     </div>
@@ -669,6 +674,9 @@
                     <span>Kertas A4 Sebenar — <strong>Klik mana-mana teks untuk edit terus</strong></span>
                 </div>
                 <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-toggle-design-picker" onclick="toggleDesignPicker()" class="text-xs px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer shadow-2xs" title="Buka / tutup pilihan Jenis OPR & Warna">
+                        🎨 Design
+                    </button>
                     <button type="button" onclick="addBulletItem('objektif')" class="text-xs px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer shadow-2xs">
                         + Objektif
                     </button>
@@ -754,7 +762,11 @@
                         <div id="manual-layout-picker" class="grid grid-cols-1 sm:grid-cols-5 gap-2"></div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1.5">12 Palet Warna & Corak Vektor:</label>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1.5">5 Gaya Susunan Gambar:</label>
+                        <div id="manual-arrangement-picker" class="flex items-center gap-2 overflow-x-auto thin-scrollbar pb-1"></div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1.5">10 Palet Warna (Gabungan 3 Warna):</label>
                         <div id="manual-palette-picker" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
                     </div>
                 </div>
@@ -965,6 +977,21 @@
                 desc: "Blok poligon serong moden & kad terapung elegan"
             }
         ];
+
+        // 5 gaya susunan gambar — bebas daripada jenis design & warna.
+        // 0 = Klasik L (design dalam gambar Naim), 1 = Hero Atas, 2 = Seimbang,
+        // 3 = Utama Kiri, 4 = Mozaik.
+        const OPR_ARRANGEMENTS = [
+            { id: 0, name: "Klasik L", desc: "3 atas + 2 sisi kanan" },
+            { id: 1, name: "Hero Atas", desc: "1 utama atas + bawah" },
+            { id: 2, name: "Seimbang", desc: "Grid seimbang" },
+            { id: 3, name: "Utama Kiri", desc: "1 utama kiri + sisi kanan" },
+            { id: 4, name: "Mozaik", desc: "Saiz tidak sama, moden" }
+        ];
+        function getArrangementName(v) {
+            const a = OPR_ARRANGEMENTS.find(x => x.id === (parseInt(v, 10) || 0));
+            return a ? a.name : "Klasik L";
+        }
 
         const OPR_PALETTES = [
             {
@@ -1225,6 +1252,20 @@
         if (window.visualViewport) window.visualViewport.addEventListener("resize", adjustCanvasScale);
 
         let previewZoom = 1;
+        function toggleDesignPicker(force) {
+            const card = document.getElementById("preview-design-card");
+            if (!card) return;
+            const show = typeof force === "boolean" ? force : card.classList.contains("hidden");
+            card.classList.toggle("hidden", !show);
+            const btn = document.getElementById("btn-toggle-design-picker");
+            if (btn) {
+                btn.classList.toggle("bg-indigo-700", show);
+                btn.classList.toggle("text-white", show);
+                btn.classList.toggle("border-indigo-700", show);
+            }
+            if (show) setTimeout(() => { try { adjustCanvasScale(); } catch (e) {} }, 50);
+        }
+
         function toggleMobileMenu(force) {
             const m = document.getElementById("mobile-menu");
             if (!m) return;
@@ -1370,14 +1411,9 @@
         // 4. LANGKAH 1: PEMILIH BILANGAN GAMBAR (MIN 1 – MAKS 5)
         // =========================================================================
         function getPhotoCountDescription(count, layoutId, variant) {
-            const map = {
-                1: "1 Slot Gambar Utama (Hero Besar)",
-                2: variant === 0 ? "2 Slot Gambar Bersebelahan" : "2 Slot Gambar Atas & Bawah / Asimetri",
-                3: variant === 0 ? "3 Slot Gambar Sebaris Kemas" : "3 Slot (1 Utama + 2 Sisi)",
-                4: (layoutId === "klasik-kpm" && variant === 0) ? "4 Slot (3 Atas + 1 Sisi Kanan)" : (variant === 0 ? "4 Slot Grid 2×2 Seimbang" : "4 Slot (1 Utama + 3 Bawah)"),
-                5: (layoutId === "klasik-kpm" && variant === 0) ? "5 Slot Klasik (3 Atas + 2 Sisi Kanan)" : (variant === 0 ? "5 Slot (2 Atas + 3 Bawah)" : "5 Slot (3 Atas + 2 Bawah)")
-            };
-            return map[count] || `${count} Slot Gambar`;
+            if (layoutId === "klasik-kpm" && variant === 0 && count === 4) return "4 Slot (3 Atas + 1 Sisi Kanan) • Klasik L";
+            if (layoutId === "klasik-kpm" && variant === 0 && count === 5) return "5 Slot Klasik (3 Atas + 2 Sisi Kanan) • Klasik L";
+            return `${count} Slot Gambar • Susunan ${getArrangementName(variant)}`;
         }
 
         function renderMiniGridIconSVG(count) {
@@ -1400,13 +1436,42 @@
         }
 
         function toggleGridVariant() {
-            state.currentDesign.gridVariant = state.currentDesign.gridVariant === 0 ? 1 : 0;
+            state.currentDesign.gridVariant = ((state.currentDesign.gridVariant || 0) + 1) % OPR_ARRANGEMENTS.length;
             if (state.isDesignLocked) {
                 persistLockedDesign();
             }
             renderPhotoCountSelector();
             renderA4Template();
-            showToast("Susunan kotak gambar dikemas kini!", "info");
+            showToast("Susunan gambar: " + getArrangementName(state.currentDesign.gridVariant), "info");
+        }
+
+        function setGridVariant(v) {
+            const valid = Math.max(0, Math.min(OPR_ARRANGEMENTS.length - 1, parseInt(v, 10) || 0));
+            const updated = {
+                ...state.currentDesign,
+                id: `dsn_${Date.now()}`,
+                gridVariant: valid
+            };
+            addDesignToHistory(updated, true);
+            applyDesignObject(updated, state.isDesignLocked);
+            showToast("Susunan gambar: " + getArrangementName(valid), "info");
+        }
+
+        // Design dalam gambar Naim: Klasik KPM + Susunan Klasik L + Merah Marun + 5 gambar
+        function applyScreenshotDesign() {
+            state.targetPhotoCount = 5;
+            const updated = {
+                ...state.currentDesign,
+                id: `dsn_${Date.now()}`,
+                layoutId: "klasik-kpm",
+                paletteId: "academic-maroon",
+                gridVariant: 0
+            };
+            addDesignToHistory(updated, true);
+            applyDesignObject(updated, state.isDesignLocked);
+            renderPhotoCountSelector();
+            renderSidebarPhotoSlots();
+            showToast("Design Klasik L + Merah Marun digunakan.", "success");
         }
 
         function renderPhotoCountSelector() {
@@ -1661,6 +1726,21 @@
                     `;
                 }).join("");
             }
+            const arrEl = document.getElementById("direct-arrangement-picker");
+            if (arrEl) {
+                arrEl.innerHTML = OPR_ARRANGEMENTS.map(a => {
+                    const active = (state.currentDesign.gridVariant || 0) === a.id;
+                    return `
+                        <button type="button" onclick="setGridVariant(${a.id})"
+                            class="shrink-0 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
+                                active ? "border-slate-900 bg-slate-900 text-white shadow-xs" : "border-slate-200 bg-slate-50 hover:bg-white hover:border-slate-400 text-slate-700"
+                            }">
+                            <span class="block text-xs font-extrabold whitespace-nowrap">${a.name}</span>
+                            <span class="block text-[9.5px] opacity-70 whitespace-nowrap">${a.desc}</span>
+                        </button>
+                    `;
+                }).join("");
+            }
             const paletteEl = document.getElementById("direct-palette-picker");
             if (paletteEl) {
                 paletteEl.innerHTML = OPR_PALETTES.map(pal => {
@@ -1777,6 +1857,21 @@
             const countEl = document.getElementById("modal-design-count");
             const layoutPicker = document.getElementById("manual-layout-picker");
             const palettePicker = document.getElementById("manual-palette-picker");
+            const arrPicker = document.getElementById("manual-arrangement-picker");
+            if (arrPicker) {
+                arrPicker.innerHTML = OPR_ARRANGEMENTS.map(a => {
+                    const active = (state.currentDesign.gridVariant || 0) === a.id;
+                    return `
+                        <button type="button" onclick="setGridVariant(${a.id})"
+                            class="shrink-0 p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                                active ? "border-indigo-600 bg-indigo-50 text-indigo-950 ring-2 ring-indigo-600/20" : "border-slate-200 bg-slate-50 hover:bg-white text-slate-700"
+                            }">
+                            <div class="text-xs font-extrabold whitespace-nowrap">${a.name}</div>
+                            <div class="text-[10px] text-slate-500 leading-tight mt-0.5 whitespace-nowrap">${a.desc}</div>
+                        </button>
+                    `;
+                }).join("");
+            }
             const listEl = document.getElementById("modal-design-history-list");
 
             if (!banner || !listEl) return;
@@ -1863,7 +1958,7 @@
                                     <span>${l.name}</span>
                                     ${isLockedThis ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">🔒 Dikunci</span>` : ""}
                                 </div>
-                                <div class="text-[11px] text-slate-500 truncate">${p.name} • Variasi Grid ${d.gridVariant + 1}</div>
+                                <div class="text-[11px] text-slate-500 truncate">${p.name} • Susunan ${getArrangementName(d.gridVariant)}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -1996,106 +2091,90 @@
             }).join("");
         }
 
-        function buildPhotoGalleryGridHTML(count, variant, frameColor, radiusPx, totalHeightPx) {
+        // Susunan gambar ditentukan oleh GAYA SUSUNAN (variant 0-4) — bebas daripada
+        // jenis design & warna. 0 Klasik L, 1 Hero Atas, 2 Seimbang, 3 Utama Kiri, 4 Mozaik.
+        function buildPhotoGalleryGridHTML(count, variant, frameColor, radiusPx, totalHeightPx, layoutId) {
             const rStyle = `border-radius:${radiusPx}px;`;
             const gapPx = 8;
+            const H = totalHeightPx;
+            const eff = Math.max(0, Math.min(4, parseInt(variant, 10) || 0));
+            const slot = (idx, h) => `<div id="canvas-slot-${idx}" class="photo-slot" style="height:${h}px; ${rStyle}" onclick="handleSlotClick(event, ${idx})"></div>`;
+            const frame = (inner) => `<div class="p-2 shadow-sm" style="background:${frameColor}; border-radius:${radiusPx + 4}px;">${inner}</div>`;
+            const cols = (def, inner) => `<div class="grid gap-2" style="grid-template-columns:${def};">${inner}</div>`;
+            const rows = (inner) => `<div class="flex flex-col gap-2">${inner}</div>`;
 
-            if (count === 1) {
-                return `
-                    <div class="p-2 shadow-sm" style="background:${frameColor}; border-radius:${radiusPx + 4}px;">
-                        <div id="canvas-slot-0" class="photo-slot w-full" style="height:${totalHeightPx}px; ${rStyle}" onclick="handleSlotClick(event, 0)"></div>
-                    </div>
-                `;
-            }
+            if (count === 1) return frame(slot(0, H));
 
             if (count === 2) {
-                const cols = variant === 0 ? "1fr 1fr" : "1.28fr 0.92fr";
-                return `
-                    <div class="p-2 grid gap-2 shadow-sm" style="background:${frameColor}; border-radius:${radiusPx + 4}px; grid-template-columns:${cols};">
-                        <div id="canvas-slot-0" class="photo-slot" style="height:${totalHeightPx}px; ${rStyle}" onclick="handleSlotClick(event, 0)"></div>
-                        <div id="canvas-slot-1" class="photo-slot" style="height:${totalHeightPx}px; ${rStyle}" onclick="handleSlotClick(event, 1)"></div>
-                    </div>
-                `;
+                if (eff === 1) {
+                    const topH = Math.round(H * 0.58);
+                    return frame(rows(slot(0, topH) + slot(1, H - topH - gapPx)));
+                }
+                const def = eff === 0 ? "1fr 1fr" : eff === 2 ? "1.35fr 1fr" : eff === 3 ? "1fr 1.35fr" : "1.7fr 1fr";
+                return frame(cols(def, slot(0, H) + slot(1, H)));
             }
 
             if (count === 3) {
-                if (variant === 1) {
-                    const subH = Math.floor((totalHeightPx - gapPx) / 2);
-                    return `
-                        <div class="p-2 grid gap-2 shadow-sm" style="background:${frameColor}; border-radius:${radiusPx + 4}px; grid-template-columns: 1.35fr 1fr;">
-                            <div id="canvas-slot-0" class="photo-slot" style="height:${totalHeightPx}px; ${rStyle}" onclick="handleSlotClick(event, 0)"></div>
-                            <div class="flex flex-col gap-2">
-                                <div id="canvas-slot-1" class="photo-slot" style="height:${subH}px; ${rStyle}" onclick="handleSlotClick(event, 1)"></div>
-                                <div id="canvas-slot-2" class="photo-slot" style="height:${subH}px; ${rStyle}" onclick="handleSlotClick(event, 2)"></div>
-                            </div>
-                        </div>
-                    `;
+                if (eff === 1) {
+                    const topH = Math.round(H * 0.52);
+                    const botH = H - topH - gapPx;
+                    return frame(rows(slot(0, topH) + cols("1fr 1fr", slot(1, botH) + slot(2, botH))));
                 }
-                return `
-                    <div class="p-2 grid grid-cols-3 gap-2 shadow-sm" style="background:${frameColor}; border-radius:${radiusPx + 4}px;">
-                        <div id="canvas-slot-0" class="photo-slot" style="height:${totalHeightPx}px; ${rStyle}" onclick="handleSlotClick(event, 0)"></div>
-                        <div id="canvas-slot-1" class="photo-slot" style="height:${totalHeightPx}px; ${rStyle}" onclick="handleSlotClick(event, 1)"></div>
-                        <div id="canvas-slot-2" class="photo-slot" style="height:${totalHeightPx}px; ${rStyle}" onclick="handleSlotClick(event, 2)"></div>
-                    </div>
-                `;
+                if (eff === 2) {
+                    const subH = Math.floor((H - gapPx) / 2);
+                    return frame(cols("1.35fr 1fr", slot(0, H) + rows(slot(1, subH) + slot(2, subH))));
+                }
+                if (eff === 3) {
+                    const topH = Math.round(H * 0.52);
+                    const botH = H - topH - gapPx;
+                    return frame(rows(cols("1fr 1fr", slot(0, topH) + slot(1, topH)) + slot(2, botH)));
+                }
+                if (eff === 4) {
+                    return frame(cols("1fr 1.5fr 1fr", slot(0, H) + slot(1, H) + slot(2, H)));
+                }
+                return frame(cols("1fr 1fr 1fr", slot(0, H) + slot(1, H) + slot(2, H)));
             }
 
             if (count === 4) {
-                const rowH = Math.floor((totalHeightPx - gapPx) / 2);
-                if (variant === 1) {
-                    const topH = Math.round(totalHeightPx * 0.56);
-                    const botH = totalHeightPx - topH - gapPx;
-                    return `
-                        <div class="p-2 flex flex-col gap-2 shadow-sm" style="background:${frameColor}; border-radius:${radiusPx + 4}px;">
-                            <div id="canvas-slot-0" class="photo-slot w-full" style="height:${topH}px; ${rStyle}" onclick="handleSlotClick(event, 0)"></div>
-                            <div class="grid grid-cols-3 gap-2">
-                                <div id="canvas-slot-1" class="photo-slot" style="height:${botH}px; ${rStyle}" onclick="handleSlotClick(event, 1)"></div>
-                                <div id="canvas-slot-2" class="photo-slot" style="height:${botH}px; ${rStyle}" onclick="handleSlotClick(event, 2)"></div>
-                                <div id="canvas-slot-3" class="photo-slot" style="height:${botH}px; ${rStyle}" onclick="handleSlotClick(event, 3)"></div>
-                            </div>
-                        </div>
-                    `;
+                const rowH = Math.floor((H - gapPx) / 2);
+                if (eff === 0) {
+                    return frame(rows(cols("1fr 1fr 1fr", slot(0, rowH) + slot(1, rowH) + slot(2, rowH)) + slot(3, rowH)));
                 }
-                return `
-                    <div class="p-2 grid grid-cols-2 gap-2 shadow-sm" style="background:${frameColor}; border-radius:${radiusPx + 4}px;">
-                        <div id="canvas-slot-0" class="photo-slot" style="height:${rowH}px; ${rStyle}" onclick="handleSlotClick(event, 0)"></div>
-                        <div id="canvas-slot-1" class="photo-slot" style="height:${rowH}px; ${rStyle}" onclick="handleSlotClick(event, 1)"></div>
-                        <div id="canvas-slot-2" class="photo-slot" style="height:${rowH}px; ${rStyle}" onclick="handleSlotClick(event, 2)"></div>
-                        <div id="canvas-slot-3" class="photo-slot" style="height:${rowH}px; ${rStyle}" onclick="handleSlotClick(event, 3)"></div>
-                    </div>
-                `;
+                if (eff === 1) {
+                    const topH = Math.round(H * 0.56);
+                    const botH = H - topH - gapPx;
+                    return frame(rows(slot(0, topH) + cols("1fr 1fr 1fr", slot(1, botH) + slot(2, botH) + slot(3, botH))));
+                }
+                if (eff === 2) {
+                    return frame(cols("1fr 1fr", slot(0, rowH) + slot(1, rowH) + slot(2, rowH) + slot(3, rowH)));
+                }
+                if (eff === 3) {
+                    const subH = Math.floor((H - gapPx * 2) / 3);
+                    return frame(cols("1.35fr 1fr", slot(0, H) + rows(slot(1, subH) + slot(2, subH) + slot(3, subH))));
+                }
+                const topH = Math.round(H * 0.5);
+                const botH = H - topH - gapPx;
+                return frame(rows(cols("1.4fr 1fr", slot(0, topH) + slot(1, topH)) + cols("1fr 1.4fr", slot(2, botH) + slot(3, botH))));
             }
 
-            // count === 5 (Saiz gambar kedua-dua baris besar & jelas)
-            const rowH = Math.floor((totalHeightPx - gapPx) / 2);
-            if (variant === 0) {
-                return `
-                    <div class="p-2 flex flex-col gap-2 shadow-sm" style="background:${frameColor}; border-radius:${radiusPx + 4}px;">
-                        <div class="grid grid-cols-2 gap-2">
-                            <div id="canvas-slot-0" class="photo-slot" style="height:${rowH + 10}px; ${rStyle}" onclick="handleSlotClick(event, 0)"></div>
-                            <div id="canvas-slot-1" class="photo-slot" style="height:${rowH + 10}px; ${rStyle}" onclick="handleSlotClick(event, 1)"></div>
-                        </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <div id="canvas-slot-2" class="photo-slot" style="height:${rowH - 10}px; ${rStyle}" onclick="handleSlotClick(event, 2)"></div>
-                            <div id="canvas-slot-3" class="photo-slot" style="height:${rowH - 10}px; ${rStyle}" onclick="handleSlotClick(event, 3)"></div>
-                            <div id="canvas-slot-4" class="photo-slot" style="height:${rowH - 10}px; ${rStyle}" onclick="handleSlotClick(event, 4)"></div>
-                        </div>
-                    </div>
-                `;
+            // count === 5
+            const rowH = Math.floor((H - gapPx) / 2);
+            if (eff === 1) {
+                return frame(rows(cols("1fr 1fr", slot(0, rowH + 10) + slot(1, rowH + 10)) + cols("1fr 1fr 1fr", slot(2, rowH - 10) + slot(3, rowH - 10) + slot(4, rowH - 10))));
             }
-            return `
-                <div class="p-2 flex flex-col gap-2 shadow-sm" style="background:${frameColor}; border-radius:${radiusPx + 4}px;">
-                    <div class="grid grid-cols-3 gap-2">
-                        <div id="canvas-slot-0" class="photo-slot" style="height:${rowH - 8}px; ${rStyle}" onclick="handleSlotClick(event, 0)"></div>
-                        <div id="canvas-slot-1" class="photo-slot" style="height:${rowH - 8}px; ${rStyle}" onclick="handleSlotClick(event, 1)"></div>
-                        <div id="canvas-slot-2" class="photo-slot" style="height:${rowH - 8}px; ${rStyle}" onclick="handleSlotClick(event, 2)"></div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div id="canvas-slot-3" class="photo-slot" style="height:${rowH + 8}px; ${rStyle}" onclick="handleSlotClick(event, 3)"></div>
-                        <div id="canvas-slot-4" class="photo-slot" style="height:${rowH + 8}px; ${rStyle}" onclick="handleSlotClick(event, 4)"></div>
-                    </div>
-                </div>
-            `;
+            if (eff === 2) {
+                return frame(rows(cols("1fr 1fr 1fr", slot(0, rowH) + slot(1, rowH) + slot(2, rowH)) + cols("1fr 1fr", slot(3, rowH) + slot(4, rowH))));
+            }
+            if (eff === 3) {
+                const subH = Math.floor((H - gapPx) / 2);
+                return frame(cols("1.35fr 1fr", slot(0, H) + rows(cols("1fr 1fr", slot(1, subH) + slot(2, subH)) + cols("1fr 1fr", slot(3, subH) + slot(4, subH)))));
+            }
+            if (eff === 4) {
+                const topH = Math.round(H * 0.45);
+                const botH = H - topH - gapPx;
+                return frame(rows(cols("1.5fr 1fr", slot(0, topH) + slot(1, topH)) + cols("1fr 1fr 1fr", slot(2, botH) + slot(3, botH) + slot(4, botH))));
+            }
+            return frame(rows(cols("1fr 1fr 1fr", slot(0, rowH - 8) + slot(1, rowH - 8) + slot(2, rowH - 8)) + cols("1fr 1fr", slot(3, rowH + 8) + slot(4, rowH + 8))));
         }
 
         function syncDOMContentToState() {
@@ -2200,7 +2279,7 @@
                 } else {
                     collageAndContentHTML = `
                         <div class="flex-1 flex flex-col gap-3 min-h-0">
-                            ${buildPhotoGalleryGridHTML(count, variant, palette.frame, radius, bigGalleryHeight)}
+                            ${buildPhotoGalleryGridHTML(count, variant, palette.frame, radius, bigGalleryHeight, layoutId)}
                             <div class="grid grid-cols-12 gap-3 flex-1 min-h-0">
                                 <div class="col-span-5 rounded-xl p-3 border border-black/5" style="background:${palette.cardBg};">
                                     <div class="text-white px-3.5 py-0.5 rounded-full text-[11.5px] font-extrabold uppercase tracking-wider inline-block mb-1.5" style="background:${palette.secondary};">OBJEKTIF PROGRAM</div>
@@ -2307,7 +2386,7 @@
 
                         <!-- Galeri Gambar BESAR & 2 Lajur Objektif + Aktiviti -->
                         <div class="px-8 pt-2.5 flex-1 flex flex-col gap-3 min-h-0">
-                            ${buildPhotoGalleryGridHTML(count, variant, palette.frame, radius, bigGalleryHeight)}
+                            ${buildPhotoGalleryGridHTML(count, variant, palette.frame, radius, bigGalleryHeight, layoutId)}
 
                             <div class="grid grid-cols-12 gap-3 flex-1 min-h-0 pb-1">
                                 <div class="col-span-5 rounded-xl p-3 border border-black/5 shadow-2xs flex flex-col" style="background:${palette.cardBg}; border-top: 3.5px solid ${palette.primary};">
@@ -2376,7 +2455,7 @@
                         </div>
 
                         <!-- Galeri Gambar BESAR & PUAS DILIHAT -->
-                        ${buildPhotoGalleryGridHTML(count, variant, palette.frame, Math.max(8, radius), bigGalleryHeight)}
+                        ${buildPhotoGalleryGridHTML(count, variant, palette.frame, Math.max(8, radius), bigGalleryHeight, layoutId)}
 
                         <!-- Objektif & Ringkasan Bersebelahan (2 Lajur Supaya Tak Terpotong Bawah!) -->
                         <div class="grid grid-cols-12 gap-2.5 flex-1 min-h-0">
@@ -2445,7 +2524,7 @@
                         </div>
 
                         <!-- Galeri Gambar BESAR Berbingkai -->
-                        ${buildPhotoGalleryGridHTML(count, variant, palette.frame, 4, bigGalleryHeight - 10)}
+                        ${buildPhotoGalleryGridHTML(count, variant, palette.frame, 4, bigGalleryHeight - 10, layoutId)}
 
                         <!-- Kotak Rasmi Objektif & Ringkasan (2 Lajur Kemas) -->
                         <div class="grid grid-cols-12 gap-2.5 flex-1 min-h-0">
@@ -2512,7 +2591,7 @@
                         </div>
 
                         <!-- Galeri Gambar BESAR & PUAS DILIHAT -->
-                        ${buildPhotoGalleryGridHTML(count, variant, palette.frame, 10, bigGalleryHeight)}
+                        ${buildPhotoGalleryGridHTML(count, variant, palette.frame, 10, bigGalleryHeight, layoutId)}
 
                         <!-- Kad Kaca Objektif & Aktiviti -->
                         <div class="grid grid-cols-12 gap-3 flex-1 min-h-0">
