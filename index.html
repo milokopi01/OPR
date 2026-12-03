@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script>const GROQ_API_KEYS = ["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", "", "", "", ""]; const GROQ_API_KEY = GROQ_API_KEYS[0]; const GROQ_MODEL = "openai/gpt-oss-120b";</script>
+    <script>const VIDEO_API_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbx_GgyUbpQqN82DO8TiuSoQiNupB1pB835DIscrpULp7Ugmu2kUeNXrzruf-qVZT7uY/exec";</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#065f46">
     <meta name="description" content="Jana One Page Report (OPR) A4 dari catatan guru dengan AI — mesra telefon, boleh dipasang sebagai app.">
@@ -369,6 +370,7 @@
     </header>
     <div id="mobile-menu" class="xl:hidden bg-white border-b border-slate-200 px-3 py-2 flex-wrap items-center gap-2 shadow-sm">
         <button onclick="openReportHistoryModal(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl cursor-pointer"><i data-lucide="folder-clock" class="w-4 h-4 text-emerald-700"></i>Rekod OPR</button>
+        <button onclick="openMasterArea(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-amber-800 bg-amber-100 rounded-xl cursor-pointer"><i data-lucide="lock" class="w-4 h-4 text-amber-700"></i>Master Admin</button>
         <button onclick="openSchoolModal(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl cursor-pointer"><i data-lucide="school" class="w-4 h-4 text-emerald-700"></i>Sekolah</button>
         <button onclick="resetForNewOPR(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-rose-700 bg-rose-50 rounded-xl cursor-pointer"><i data-lucide="file-plus-2" class="w-4 h-4"></i>OPR Baru</button>
         <button onclick="openGroqModal(); toggleMobileMenu(false)" class="flex-1 min-w-[44%] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl cursor-pointer"><i data-lucide="sparkles" class="w-4 h-4 text-emerald-700"></i>Tetapan AI</button>
@@ -618,15 +620,7 @@
                         <p class="text-[11px] text-slate-500">Muat naik video ke Google Drive — kod QR dijana automatik pada kertas OPR. Imbas QR untuk terus tonton video.</p>
                     </div>
                 </div>
-                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-                    <label class="block text-[11px] font-bold text-slate-700">URL Web App Video (Apps Script)</label>
-                    <div class="flex gap-2">
-                        <input type="url" id="video-api-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-0 px-3 py-2.5 text-xs rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
-                        <button type="button" onclick="saveVideoApiUrl()" class="px-3 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 cursor-pointer">Simpan URL</button>
-                    </div>
-                    <p id="video-api-status" class="text-[11px] font-bold text-amber-700">● Belum disambung — tampal URL Web App (Apps Script)</p>
-                    <p class="text-[11px] text-slate-500 leading-relaxed">Deploy Code.gs sebagai Web App (Execute as: Me, Who has access: Anyone), kemudian tampal URL .../exec di sini. Video disimpan dalam folder Google Drive anda.</p>
-                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Video dimuat naik ke folder Google Drive pemilik app. Setiap telefon hanya nampak video sendiri — pautan video pengguna lain tidak dipaparkan.</p>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="document.getElementById('video-file-input').click()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 text-xs font-bold active:scale-95 transition cursor-pointer">🎬 Pilih Video</button>
                     <input type="file" id="video-file-input" accept="video/*" multiple class="hidden" onchange="handleVideoFiles(event)">
@@ -928,7 +922,46 @@
 
             <div class="p-3.5 sm:p-4 border-t border-slate-100 bg-white flex items-center justify-between gap-2">
                 <span class="text-[11px] text-slate-500">Disimpan secara selamat dalam storan pelayar peranti anda.</span>
-                <button onclick="closeReportHistoryModal()" class="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Tutup</button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeReportHistoryModal(); openMasterArea()" class="px-3 py-2 text-xs font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 rounded-xl cursor-pointer">🔐 Master Admin</button>
+                    <button onclick="closeReportHistoryModal()" class="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PIN MASTER ADMIN -->
+    <div id="master-pin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="lock" class="w-5 h-5 text-amber-600"></i>Master Admin</h3>
+            <p class="text-xs text-slate-500">Hanya Master Admin boleh melihat koleksi OPR dalam pangkalan data. Masukkan PIN.</p>
+            <input type="password" id="master-pin-input" inputmode="numeric" autocomplete="off" placeholder="PIN Master Admin" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-amber-600 outline-none" onkeydown="if (event.key === 'Enter') submitMasterPin()">
+            <p id="master-pin-error" class="hidden text-[11px] font-bold text-rose-600"></p>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeMasterPinModal()" class="flex-1 px-4 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Batal</button>
+                <button type="button" id="master-pin-submit" onclick="submitMasterPin()" class="flex-1 px-4 py-2.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl cursor-pointer">Buka Koleksi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KOLEKSI OPR MASTER -->
+    <div id="master-collection-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="database" class="w-5 h-5 text-amber-600"></i><span>Koleksi OPR — Pangkalan Data Master</span></h3>
+                    <p class="text-xs text-slate-500 mt-0.5"><span id="master-opr-count">0 OPR</span> • Terkini di atas • Buka untuk edit, jana semula atau eksport PDF.</p>
+                </div>
+                <button onclick="closeMasterCollectionModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-3 border-b border-slate-100 bg-white flex items-center gap-2">
+                <input type="search" id="master-opr-search" placeholder="Cari tajuk / sekolah..." class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-amber-600 outline-none" oninput="filterMasterCollection(this.value)">
+                <button type="button" onclick="refreshMasterCollection()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">Segar Semula</button>
+            </div>
+            <div id="master-opr-list" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3 bg-slate-50/70"></div>
+            <div class="p-3.5 sm:p-4 border-t border-slate-100 bg-white flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500">Hanya Master Admin boleh melihat koleksi ini.</span>
+                <button onclick="masterLogout()" class="px-4 py-2 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl cursor-pointer">Log Keluar</button>
             </div>
         </div>
     </div>
@@ -1272,7 +1305,6 @@
             adjustCanvasScale();
             updateGroqUI();
             renderVideoList();
-            updateVideoApiStatus();
             try { new ResizeObserver(() => adjustCanvasScale()).observe(document.getElementById("opr-canvas-wrapper")); } catch (e) {}
             await refreshReportHistoryBadge();
 
@@ -3847,6 +3879,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                 }
 
                 await refreshReportHistoryBadge();
+                backupOPRToCloud(record);
                 if (showNotification) {
                     showToast(`Rekod OPR "${state.oprData.tajuk || "Tanpa Tajuk"}" disimpan!`, "success");
                 }
@@ -3953,7 +3986,12 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
             const records = await getAllReportRecords();
             const rec = records.find(r => r.id === id);
             if (!rec) return;
+            applyLoadedRecord(rec, asDuplicate);
+        }
 
+        // Muatkan mana-mana rekod OPR (dari peranti atau dari pangkalan data Master)
+        // ke dalam editor untuk diedit, dijana semula atau dieksport PDF.
+        function applyLoadedRecord(rec, asDuplicate = false) {
             currentRecordId = asDuplicate ? null : rec.id;
             state.targetPhotoCount = rec.targetPhotoCount || 4;
 
@@ -4005,6 +4043,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
             updateLockDesignUI();
             renderQuickDesignHistoryStrip();
             closeReportHistoryModal();
+            closeMasterCollectionModal();
 
             if (window.innerWidth < 1280) switchMobileTab("preview");
             showToast(asDuplicate ? "Salinan OPR dibuka!" : "Laporan OPR berjaya dimuatkan!", "success");
@@ -4273,28 +4312,24 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
         // =========================================================================
         // VIDEO & KOD QR (Google Drive + Apps Script)
         // =========================================================================
-        const VIDEO_API_URL_DEFAULT = "";
+        // URL Web App Video ditetapkan dalam kod (baris 6 index.html) — tidak dipapar dalam app.
         const VIDEO_CHUNK_SIZE = 2 * 1024 * 1024; // 2MB setiap bahagian
         const VIDEO_MAX = 10;
         const pendingVideoFiles = {};
         function getVideoApiUrl() {
-            try { return (localStorage.getItem("opr_video_api_url") || "").trim() || VIDEO_API_URL_DEFAULT; } catch (e) { return VIDEO_API_URL_DEFAULT; }
+            const def = (typeof VIDEO_API_URL_DEFAULT !== "undefined" ? VIDEO_API_URL_DEFAULT : "");
+            try { return def || (localStorage.getItem("opr_video_api_url") || "").trim(); } catch (e) { return def; }
         }
-        function saveVideoApiUrl() {
-            const v = (document.getElementById("video-api-url-input").value || "").trim();
-            try { if (v) localStorage.setItem("opr_video_api_url", v); else localStorage.removeItem("opr_video_api_url"); } catch (e) {}
-            updateVideoApiStatus();
-            showToast(v ? "URL Web App Video disimpan." : "URL Web App Video dipadam.", "success");
-        }
-        function updateVideoApiStatus() {
-            const el = document.getElementById("video-api-status");
-            const inp = document.getElementById("video-api-url-input");
-            const url = getVideoApiUrl();
-            if (inp && document.activeElement !== inp) inp.value = url;
-            if (el) {
-                el.textContent = url ? "● Disambung ke Google Drive" : "● Belum disambung — tampal URL Web App (Apps Script)";
-                el.className = "text-[11px] font-bold " + (url ? "text-emerald-700" : "text-amber-700");
-            }
+        // ID pelanggan rawak setiap telefon — kunci privasi video (tidak dipaparkan).
+        function getVideoClientId() {
+            try {
+                let id = localStorage.getItem("opr_client_id") || "";
+                if (!id) {
+                    id = "c_" + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)));
+                    localStorage.setItem("opr_client_id", id);
+                }
+                return id;
+            } catch (e) { return "c_anon"; }
         }
         function formatVideoSize(bytes) {
             if (!bytes) return "";
@@ -4329,7 +4364,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
         }
         async function videoApiPost(body) {
             const url = getVideoApiUrl();
-            if (!url) throw new Error("URL Web App Video belum ditetapkan. Tampal URL dari Apps Script di Langkah 4.");
+            if (!url) throw new Error("URL Web App Video belum ditetapkan dalam kod (baris 6).");
             const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
             const txt = await res.text();
             let data = null;
@@ -4353,7 +4388,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
             if (room <= 0) { showToast("Maksimum 10 video sahaja.", "info"); return; }
             const picked = files.filter(f => (f.type || "").startsWith("video/") || /\.(mp4|mov|mkv|webm|avi|m4v)$/i.test(f.name)).slice(0, room);
             if (picked.length < files.length) showToast("Sesetengah fail bukan video atau melebihi had 10 — hanya video diambil.", "info");
-            if (!getVideoApiUrl()) { showToast("Tampal URL Web App Video di Langkah 4 dahulu (Deploy Apps Script).", "error"); return; }
+            if (!getVideoApiUrl()) { showToast("URL Web App Video belum ditetapkan dalam kod (baris 6).", "error"); return; }
             picked.forEach(file => {
                 const entry = { id: "vid_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7), name: file.name, size: file.size, mimeType: file.type || "video/mp4", url: "", fileId: "", qrDataUrl: "", status: "memuat naik", progress: 0 };
                 state.videos.push(entry);
@@ -4372,7 +4407,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
         async function uploadVideoFile(entry, file) {
             pendingVideoFiles[entry.id] = file;
             try {
-                const init = await videoApiPost({ action: "initUpload", name: file.name, mimeType: file.type || "video/mp4", size: file.size });
+                const init = await videoApiPost({ action: "initUpload", name: file.name, mimeType: file.type || "video/mp4", size: file.size, clientId: getVideoClientId() });
                 const totalChunks = init.totalChunks;
                 for (let i = 0; i < totalChunks; i++) {
                     if (entry.url) break;
@@ -4380,7 +4415,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                     const data = await fileSliceBase64(file, start, Math.min(start + VIDEO_CHUNK_SIZE, file.size));
                     for (let attempt = 0; attempt < 2; attempt++) {
                         try {
-                            const r = await videoApiPost({ action: "uploadChunk", uploadId: init.uploadId, index: i, data });
+                            const r = await videoApiPost({ action: "uploadChunk", uploadId: init.uploadId, index: i, data, clientId: getVideoClientId() });
                             entry.progress = ((i + 1) / totalChunks) * 100;
                             renderVideoList();
                             if (r.done) { entry.url = r.viewLink; entry.fileId = r.fileId; }
@@ -4392,7 +4427,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                     }
                 }
                 if (!entry.url) {
-                    const list = await videoApiPost({ action: "listVideos" });
+                    const list = await videoApiPost({ action: "listVideos", clientId: getVideoClientId() });
                     const match = (list.videos || []).find(v => v.name === file.name);
                     if (match) { entry.url = match.url; entry.fileId = match.fileId; }
                 }
@@ -4428,7 +4463,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
             delete pendingVideoFiles[id];
             renderVideoList(); renderA4Template();
             if (entry && entry.fileId && getVideoApiUrl()) {
-                try { await videoApiPost({ action: "deleteVideo", fileId: entry.fileId }); } catch (e) {}
+                try { await videoApiPost({ action: "deleteVideo", fileId: entry.fileId, clientId: getVideoClientId() }); } catch (e) {}
             }
         }
         async function generateQrForVideo(v) {
@@ -4576,6 +4611,154 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
             (state.videos || []).forEach(v => { delete v.qrX; delete v.qrY; });
             renderA4Template();
             showToast("Kod QR disusun semula secara automatik.", "info");
+        }
+
+
+        // =========================================================================
+        // PANGKALAN DATA OPR MASTER (sandaran senyap + koleksi Master Admin)
+        // Setiap OPR yang disimpan disandarkan senyap ke Google Sheet (tab _OPR).
+        // PIN Master hanya disemak di pihak server (Code.gs) — tiada dalam kod app.
+        // =========================================================================
+        let masterPin = "";
+        let masterListCache = [];
+        try { masterPin = sessionStorage.getItem("opr_master_pin") || ""; } catch (e) {}
+        async function backupOPRToCloud(record) {
+            try {
+                const url = getVideoApiUrl();
+                if (!url || !record || !record.id) return;
+                await videoApiPost({ action: "saveOPR", clientId: getVideoClientId(), record });
+            } catch (e) { /* senyap — sandaran awan tidak ganggu pengguna */ }
+        }
+        function openMasterArea() {
+            if (masterPin) refreshMasterCollection();
+            else openMasterPinModal();
+        }
+        function openMasterPinModal() {
+            const m = document.getElementById("master-pin-modal");
+            const inp = document.getElementById("master-pin-input");
+            if (inp) inp.value = "";
+            const err = document.getElementById("master-pin-error");
+            if (err) err.classList.add("hidden");
+            m.classList.remove("hidden"); m.classList.add("flex");
+            if (typeof lucide !== "undefined") lucide.createIcons();
+            setTimeout(() => { if (inp) inp.focus(); }, 50);
+        }
+        function closeMasterPinModal() {
+            const m = document.getElementById("master-pin-modal");
+            if (!m) return;
+            m.classList.add("hidden"); m.classList.remove("flex");
+        }
+        async function submitMasterPin() {
+            const inp = document.getElementById("master-pin-input");
+            const pin = (inp.value || "").trim();
+            if (!pin) { showToast("Masukkan PIN Master Admin.", "error"); return; }
+            const btn = document.getElementById("master-pin-submit");
+            if (btn) btn.disabled = true;
+            try {
+                await videoApiPost({ action: "listOPR", pin });
+                masterPin = pin;
+                try { sessionStorage.setItem("opr_master_pin", pin); } catch (e) {}
+                closeMasterPinModal();
+                refreshMasterCollection();
+            } catch (e) {
+                const err = document.getElementById("master-pin-error");
+                if (err) { err.textContent = "PIN salah atau Web App tidak dapat dihubungi."; err.classList.remove("hidden"); }
+                showToast("PIN Master Admin salah.", "error");
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+        async function refreshMasterCollection() {
+            if (!masterPin) { openMasterPinModal(); return; }
+            const m = document.getElementById("master-collection-modal");
+            m.classList.remove("hidden"); m.classList.add("flex");
+            const box = document.getElementById("master-opr-list");
+            if (box) box.innerHTML = '<p class="text-xs text-center text-slate-500 py-8">Memuatkan koleksi OPR...</p>';
+            try {
+                const res = await videoApiPost({ action: "listOPR", pin: masterPin });
+                renderMasterCollectionList(res.opr || []);
+            } catch (e) {
+                showToast("Gagal memuatkan koleksi OPR. Sila log masuk semula.", "error");
+                masterLogout();
+            }
+        }
+        function closeMasterCollectionModal() {
+            const m = document.getElementById("master-collection-modal");
+            if (!m) return;
+            m.classList.add("hidden"); m.classList.remove("flex");
+        }
+        function renderMasterCollectionList(list) {
+            masterListCache = list;
+            renderMasterListRows(list);
+        }
+        function renderMasterListRows(list) {
+            const box = document.getElementById("master-opr-list");
+            const count = document.getElementById("master-opr-count");
+            if (count) count.textContent = list.length + " OPR";
+            if (!box) return;
+            if (!list.length) {
+                box.innerHTML = '<div class="text-center py-10 space-y-2"><p class="text-sm font-bold text-slate-700">Tiada OPR dalam pangkalan data</p><p class="text-xs text-slate-500 max-w-xs mx-auto">OPR yang disimpan pengguna akan muncul di sini secara automatik.</p></div>';
+                return;
+            }
+            box.innerHTML = list.map(o => {
+                const dateStr = o.kemaskini ? new Date(o.kemaskini).toLocaleDateString("ms-MY", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : (o.tarikh || "");
+                const dev = o.clientId ? "••••" + String(o.clientId).slice(-4) : "—";
+                return '<div class="bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">'
+                    + '<div class="min-w-0"><h4 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase truncate">' + escapeHTML(o.tajuk || "PROGRAM TANPA TAJUK") + '</h4>'
+                    + '<p class="text-[11px] text-slate-600 truncate">' + escapeHTML(o.sekolah || "Sekolah tidak direkod") + ' • ' + escapeHTML(o.tarikh || "Tiada tarikh") + '</p>'
+                    + '<p class="text-[10px] text-slate-400 mt-0.5">' + escapeHTML(dateStr) + ' • Peranti ' + escapeHTML(dev) + '</p></div>'
+                    + '<div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">'
+                    + '<button type="button" onclick="openMasterOPR(\'' + o.id + '\')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">Buka & Edit</button>'
+                    + '<button type="button" onclick="deleteMasterOPR(\'' + o.id + '\', this)" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer" title="Padam dari pangkalan data"><i data-lucide="trash-2" class="w-4 h-4"></i></button>'
+                    + '</div></div>';
+            }).join("");
+            if (typeof lucide !== "undefined") lucide.createIcons();
+        }
+        function filterMasterCollection(q) {
+            const query = (q || "").trim().toLowerCase();
+            if (!query) { renderMasterListRows(masterListCache); return; }
+            renderMasterListRows(masterListCache.filter(o =>
+                String(o.tajuk || "").toLowerCase().includes(query) ||
+                String(o.sekolah || "").toLowerCase().includes(query)));
+        }
+        async function openMasterOPR(id) {
+            if (!masterPin) { openMasterPinModal(); return; }
+            showToast("Memuatkan OPR dari pangkalan data...", "info");
+            try {
+                const res = await videoApiPost({ action: "getOPR", pin: masterPin, id });
+                if (!res.record) throw new Error("OPR tidak dijumpai.");
+                closeMasterCollectionModal();
+                applyLoadedRecord(res.record, false);
+                showToast("OPR dimuatkan — edit, jana semula atau eksport PDF.", "success");
+            } catch (e) {
+                showToast("Gagal memuatkan OPR: " + (e.message || e), "error");
+            }
+        }
+        async function deleteMasterOPR(id, btn) {
+            if (!masterPin) { openMasterPinModal(); return; }
+            if (!btn || !btn.dataset.armed) {
+                if (btn) {
+                    btn.dataset.armed = "1";
+                    btn.classList.add("bg-rose-600", "text-white");
+                    btn.title = "Tekan sekali lagi untuk padam";
+                    setTimeout(() => { delete btn.dataset.armed; btn.classList.remove("bg-rose-600", "text-white"); }, 3000);
+                }
+                showToast("Tekan sekali lagi untuk padam OPR ini dari pangkalan data.", "info");
+                return;
+            }
+            try {
+                await videoApiPost({ action: "deleteOPR", pin: masterPin, id });
+                showToast("OPR dipadam dari pangkalan data.", "info");
+                refreshMasterCollection();
+            } catch (e) {
+                showToast("Gagal memadam OPR: " + (e.message || e), "error");
+            }
+        }
+        function masterLogout() {
+            masterPin = "";
+            try { sessionStorage.removeItem("opr_master_pin"); } catch (e) {}
+            closeMasterCollectionModal();
+            showToast("Master Admin log keluar.", "info");
         }
 
         // =========================================================================
