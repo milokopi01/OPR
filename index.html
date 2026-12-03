@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script>const GROQ_API_KEYS = ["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", "", "", "", ""]; const GROQ_API_KEY = GROQ_API_KEYS[0]; const GROQ_MODEL = "openai/gpt-oss-120b";</script>
-    <script>const VIDEO_API_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbyLfnSLyQBUV_bSd-qpLEWdiQ3t9aRl5H5lZ-bG6dnB-_hU-SGFg2MS6rYZCTOt7vjD/exec";</script>
+    <script>const VIDEO_API_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbx_GgyUbpQqN82DO8TiuSoQiNupB1pB835DIscrpULp7Ugmu2kUeNXrzruf-qVZT7uY/exec";</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#065f46">
     <meta name="description" content="Jana One Page Report (OPR) A4 dari catatan guru dengan AI — mesra telefon, boleh dipasang sebagai app.">
@@ -655,6 +655,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <span>Lihat Kertas A4</span>
                     </button>
                 </div>
+                <p id="draft-status" class="text-[11px] text-emerald-700 font-semibold text-center pt-1"></p>
             </div>
 
             <!-- LANGKAH 4: VIDEO & KOD QR -->
@@ -1278,7 +1279,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             FIELD_LOCKS: "opr_autodesign_fieldlocks_v2",
             DESIGN_HISTORY: "opr_autodesign_history_v2",
             DESIGN_LOCK: "opr_autodesign_locked_design_v2",
-            REPORTS_FALLBACK: "opr_autodesign_reports_fallback_v2"
+            REPORTS_FALLBACK: "opr_autodesign_reports_fallback_v2",
+            DRAFT: "opr_draft_v1"
         };
 
         let activeSlotIndex = 0;
@@ -1354,9 +1356,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             renderVideoList();
             try { new ResizeObserver(() => adjustCanvasScale()).observe(document.getElementById("opr-canvas-wrapper")); } catch (e) {}
             await refreshReportHistoryBadge();
+            await restoreDraftIfAny();
+            draftRestoreDone = true;
 
             if (typeof lucide !== "undefined") lucide.createIcons();
         });
+
+        // Draf automatik: sebarang taip/pilih dalam editor, dan bila app disembunyi/ditutup.
+        document.addEventListener("input", () => scheduleDraftSave());
+        document.addEventListener("change", () => scheduleDraftSave());
+        document.addEventListener("visibilitychange", () => { if (document.hidden) saveDraftNow(); });
+        window.addEventListener("pagehide", () => { saveDraftNow(); });
 
         window.addEventListener("resize", adjustCanvasScale);
         window.addEventListener("orientationchange", () => setTimeout(adjustCanvasScale, 150));
@@ -2762,6 +2772,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             bindA4InlineSync();
             renderFloatingVideoQrs();
             if (typeof lucide !== "undefined") lucide.createIcons();
+            scheduleDraftSave();
         }
 
         function bindA4InlineSync() {
@@ -3927,6 +3938,7 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
 
                 await refreshReportHistoryBadge();
                 backupOPRToCloud(record);
+                saveDraftNow();
                 if (showNotification) {
                     showToast(`Rekod OPR "${state.oprData.tajuk || "Tanpa Tajuk"}" disimpan!`, "success");
                 }
@@ -3942,14 +3954,14 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
                     const tx = db.transaction("reports", "readonly");
                     const req = tx.objectStore("reports").getAll();
                     req.onsuccess = () => {
-                        const list = req.result || [];
+                        const list = (req.result || []).filter(r => r.id !== DRAFT_ID);
                         list.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
                         resolve(list);
                     };
                     req.onerror = () => reject(req.error);
                 });
             } catch (e) {
-                const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.REPORTS_FALLBACK) || "[]");
+                const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.REPORTS_FALLBACK) || "[]").filter(r => r.id !== DRAFT_ID);
                 list.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
                 return list;
             }
@@ -4125,6 +4137,185 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
         }
 
         // =========================================================================
+        // 11B. DRAF AUTOMATIK — kerja dalam editor tidak hilang bila refresh
+        // Draf disimpan dalam stor "reports" (id khas __draft__) + salinan teks
+        // dalam localStorage. Dipulihkan automatik semasa app dibuka semula.
+        // =========================================================================
+        const DRAFT_ID = "__draft__";
+        let draftRestoreDone = false;
+        let draftSaveTimer = null;
+
+        function buildDraftRecord() {
+            syncDOMContentToState();
+            return {
+                id: DRAFT_ID,
+                updatedAt: new Date().toISOString(),
+                recordId: currentRecordId || null,
+                targetPhotoCount: state.targetPhotoCount,
+                design: { ...state.currentDesign },
+                nota: (document.getElementById("input-nota") ? document.getElementById("input-nota").value : "").trim(),
+                oprData: JSON.parse(JSON.stringify(state.oprData)),
+                photos: JSON.parse(JSON.stringify(state.photos)),
+                videos: JSON.parse(JSON.stringify(state.videos || []))
+            };
+        }
+
+        async function saveDraftNow() {
+            if (!draftRestoreDone) return;
+            try {
+                const draft = buildDraftRecord();
+                // Salinan teks (tanpa gambar) dalam localStorage dahulu — tulisannya
+                // segerak, jadi ia sempat disimpan walaupun app ditutup serta-merta.
+                try {
+                    const lsDraft = { ...draft, photos: (draft.photos || []).map(ph => ({ ...ph, dataUrl: "" })) };
+                    localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(lsDraft));
+                } catch (e) {}
+                try {
+                    const db = await openReportHistoryDB();
+                    await new Promise((resolve, reject) => {
+                        const tx = db.transaction("reports", "readwrite");
+                        tx.objectStore("reports").put(draft);
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (dbErr) {
+                    // IndexedDB gagal — salinan localStorage di atas jadi sandaran.
+                    // Jika gambar terlalu besar untuk localStorage, simpan tanpa gambar.
+                    try { localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft)); } catch (qErr) {
+                        try {
+                            const noPhoto = { ...draft, photos: (draft.photos || []).map(ph => ({ ...ph, dataUrl: "" })) };
+                            localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(noPhoto));
+                        } catch (e2) {}
+                    }
+                }
+                updateDraftStatus(draft.updatedAt);
+            } catch (e) {}
+        }
+
+        function scheduleDraftSave() {
+            if (!draftRestoreDone) return;
+            clearTimeout(draftSaveTimer);
+            draftSaveTimer = setTimeout(() => { saveDraftNow(); }, 800);
+        }
+
+        async function loadDraft() {
+            let idbDraft = null;
+            let lsDraft = null;
+            try {
+                const db = await openReportHistoryDB();
+                idbDraft = await new Promise((resolve, reject) => {
+                    const tx = db.transaction("reports", "readonly");
+                    const req = tx.objectStore("reports").get(DRAFT_ID);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (e) {}
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+                lsDraft = raw ? JSON.parse(raw) : null;
+            } catch (e) {}
+            if (!idbDraft) return lsDraft;
+            if (!lsDraft) return idbDraft;
+            const tIdb = new Date(idbDraft.updatedAt || 0).getTime();
+            const tLs = new Date(lsDraft.updatedAt || 0).getTime();
+            const picked = tLs > tIdb ? lsDraft : idbDraft;
+            const other = picked === lsDraft ? idbDraft : lsDraft;
+            // Jika draf terbaharu tiada gambar tetapi draf lama ada — kekalkan gambar lama.
+            const pickedHasPhoto = (picked.photos || []).some(ph => ph && ph.dataUrl);
+            const otherHasPhoto = (other.photos || []).some(ph => ph && ph.dataUrl);
+            if (!pickedHasPhoto && otherHasPhoto) picked.photos = other.photos;
+            return picked;
+        }
+
+        async function clearDraft() {
+            try {
+                const db = await openReportHistoryDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction("reports", "readwrite");
+                    tx.objectStore("reports").delete(DRAFT_ID);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) {}
+            try { localStorage.removeItem(STORAGE_KEYS.DRAFT); } catch (e) {}
+            updateDraftStatus(null);
+        }
+
+        function updateDraftStatus(savedAt) {
+            const el = document.getElementById("draft-status");
+            if (!el) return;
+            if (!savedAt) { el.textContent = ""; return; }
+            const d = new Date(savedAt);
+            el.textContent = "Draf disimpan automatik \u2022 " + d.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" });
+        }
+
+        function applyDraft(draft) {
+            currentRecordId = draft.recordId || null;
+            state.targetPhotoCount = draft.targetPhotoCount || 4;
+            if (draft.design && !state.isDesignLocked) {
+                state.currentDesign = { ...draft.design };
+            }
+            if (draft.oprData) {
+                state.oprData = JSON.parse(JSON.stringify(draft.oprData));
+            }
+            LOCKABLE_FIELDS.forEach(f => {
+                if (state.lockedFields[f]) {
+                    state.oprData[f] = state.lockedValues[f] || "";
+                }
+                const inp = document.getElementById(`input-${f}`);
+                if (inp) inp.value = state.oprData[f] || "";
+            });
+            document.getElementById("input-nota").value = draft.nota || "";
+            const selObj = document.getElementById("select-objektif-count");
+            if (selObj && state.oprData.objektif?.length) selObj.value = String(Math.min(5, state.oprData.objektif.length));
+            const selAkt = document.getElementById("select-aktiviti-count");
+            if (selAkt && state.oprData.aktiviti?.length) selAkt.value = String(Math.min(5, state.oprData.aktiviti.length));
+            if (Array.isArray(draft.photos)) {
+                state.photos = Array.from({ length: 5 }, (_, idx) => draft.photos[idx]
+                    ? { zoom: 1, panX: 0, panY: 0, natW: 0, natH: 0, ...draft.photos[idx] }
+                    : { dataUrl: "", zoom: 1, panX: 0, panY: 0, natW: 0, natH: 0 }
+                );
+            }
+            if (Array.isArray(draft.videos)) {
+                state.videos = draft.videos.map(v => ({ ...v, status: v.url ? "siap" : "gagal", progress: v.url ? 100 : 0 }));
+                const missingQr = state.videos.filter(v => v.url && !v.qrDataUrl);
+                if (missingQr.length) {
+                    Promise.all(missingQr.map(v => generateQrForVideo(v))).then(() => { renderVideoList(); renderA4Template(); });
+                }
+            } else {
+                state.videos = [];
+            }
+            renderVideoList();
+            renderPhotoCountSelector();
+            renderA4Template();
+            renderSidebarPhotoSlots();
+            updateLockDesignUI();
+            renderQuickDesignHistoryStrip();
+            updateDraftStatus(draft.updatedAt);
+            showToast("Draf terakhir dipulihkan \u2014 kerja anda kembali.", "info");
+        }
+
+        async function restoreDraftIfAny() {
+            try {
+                const draft = await loadDraft();
+                if (!draft || !draft.oprData) return false;
+                const hasContent = (draft.oprData.tajuk || "").trim()
+                    || (draft.nota || "").trim()
+                    || (draft.oprData.objektif || []).some(x => (x || "").trim())
+                    || (draft.oprData.aktiviti || []).some(x => (x || "").trim())
+                    || (draft.photos || []).some(ph => ph && ph.dataUrl)
+                    || (draft.videos || []).length > 0;
+                if (!hasContent) return false;
+                applyDraft(draft);
+                return true;
+            } catch (e) {
+                return false;
+            } finally {
+                draftRestoreDone = true;
+            }
+        }
+
+        // =========================================================================
         // 12. BUAT OPR BAHARU & EKSPORT PDF A4 SATU MUKA SURAT TEPAT
         // =========================================================================
         function resetForNewOPR() {
@@ -4169,6 +4360,8 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
             const lockNote = state.isDesignLocked
                 ? `Design Dikunci (${getDesignDisplayName(state.currentDesign)}) sedia digunakan.`
                 : "Pilih bilangan gambar pada Langkah 1 & tekan Jana!";
+            clearTimeout(draftSaveTimer);
+            clearDraft();
             showToast(`OPR baharu disediakan! ${lockNote}`, "info");
         }
 
