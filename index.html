@@ -624,6 +624,8 @@
                 <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="document.getElementById('video-file-input').click()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 text-xs font-bold active:scale-95 transition cursor-pointer">🎬 Pilih Video</button>
                     <input type="file" id="video-file-input" accept="video/*" multiple class="hidden" onchange="handleVideoFiles(event)">
+                    <button type="button" onclick="document.getElementById('video-camera-input').click()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 text-xs font-bold active:scale-95 transition cursor-pointer">🎥 Rakam Video</button>
+                    <input type="file" id="video-camera-input" accept="video/*" capture="environment" class="hidden" onchange="handleVideoFiles(event)">
                     <button type="button" onclick="document.getElementById('video-link-row').classList.toggle('hidden')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold active:scale-95 transition cursor-pointer">+ Tambah Pautan Video</button>
                 </div>
                 <div id="video-link-row" class="hidden flex gap-2">
@@ -632,7 +634,7 @@
                 </div>
                 <div id="video-list" class="space-y-2"></div>
                 <button type="button" onclick="resetVideoQrPositions()" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline cursor-pointer">↩ Susun Semula Kod QR (Auto)</button>
-                <p class="text-[11px] text-slate-500 leading-relaxed">Maksimum 10 video setiap OPR. Video besar dimuat naik berperingkat (2MB setiap bahagian) — jangan tutup app semasa memuat naik. Sudah ada video besar dalam Drive? Guna “Tambah Pautan Video” — tampal pautan Drive, QR tetap dijana.</p>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Tiada had saiz video — video sebesar mana pun dimuat naik berperingkat (2MB setiap bahagian). Jika terputus, tekan “Cuba semula”: muat naik disambung dari bahagian terakhir, bukan dari awal. Maksimum 10 video setiap OPR. Sudah ada video besar dalam Drive? Guna “Tambah Pautan Video” — tampal pautan Drive, QR tetap dijana.</p>
             </div>
 
         </section>
@@ -4407,15 +4409,33 @@ Bilangan Slot Gambar: ${state.targetPhotoCount} gambar.`;
         async function uploadVideoFile(entry, file) {
             pendingVideoFiles[entry.id] = file;
             try {
-                const init = await videoApiPost({ action: "initUpload", name: file.name, mimeType: file.type || "video/mp4", size: file.size, clientId: getVideoClientId() });
-                const totalChunks = init.totalChunks;
-                for (let i = 0; i < totalChunks; i++) {
+                // Tiada had saiz: sambung sesi lama jika ada (video besar yang terhenti),
+                // jika tidak, buka sesi baharu.
+                let uploadId = "";
+                let totalChunks = 0;
+                let startIndex = 0;
+                try {
+                    const resume = await videoApiPost({ action: "resumeUpload", name: file.name, size: file.size, clientId: getVideoClientId() });
+                    if (resume && resume.found) {
+                        uploadId = resume.uploadId;
+                        totalChunks = resume.totalChunks;
+                        startIndex = resume.received || 0;
+                        entry.progress = totalChunks ? (startIndex / totalChunks) * 100 : 0;
+                        renderVideoList();
+                    }
+                } catch (e) { /* tiada sesi lama — mula baharu */ }
+                if (!uploadId) {
+                    const init = await videoApiPost({ action: "initUpload", name: file.name, mimeType: file.type || "video/mp4", size: file.size, clientId: getVideoClientId() });
+                    uploadId = init.uploadId;
+                    totalChunks = init.totalChunks;
+                }
+                for (let i = startIndex; i < totalChunks; i++) {
                     if (entry.url) break;
                     const start = i * VIDEO_CHUNK_SIZE;
                     const data = await fileSliceBase64(file, start, Math.min(start + VIDEO_CHUNK_SIZE, file.size));
                     for (let attempt = 0; attempt < 2; attempt++) {
                         try {
-                            const r = await videoApiPost({ action: "uploadChunk", uploadId: init.uploadId, index: i, data, clientId: getVideoClientId() });
+                            const r = await videoApiPost({ action: "uploadChunk", uploadId, index: i, data, clientId: getVideoClientId() });
                             entry.progress = ((i + 1) / totalChunks) * 100;
                             renderVideoList();
                             if (r.done) { entry.url = r.viewLink; entry.fileId = r.fileId; }

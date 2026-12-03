@@ -54,11 +54,19 @@
  *  - Master boleh buka mana-mana OPR dalam app untuk diedit, dijana semula
  *    (Jana semula) dan dieksport PDF untuk dicetak.
  *
- * NOTA HAD GOOGLE:
- *  - Apps Script ada had harian Google (cth. UrlFetch). Video biasa telefon
- *    (puluhan–ratusan MB) tiada masalah. Jika video terlalu besar dan gagal,
- *    muat naik video itu terus ke folder Drive di atas secara manual, kemudian
- *    dalam app guna "Tambah Pautan Video" — tampal pautan Drive, QR tetap dijana.
+ * NOTA HAD SAIZ & GOOGLE:
+ *  - App ini TIADA had saiz video — video sebesar mana pun dimuat naik
+ *    berperingkat (2MB setiap bahagian) melalui sesi resumable Drive.
+ *  - Jika muat naik terputus (internet putus / app tertutup), tekan "Cuba
+ *    semula" — app sambung dari bahagian terakhir (resumeUpload), bukan
+ *    dari awal. Sesi lama disimpan dalam tab _VIDEO_UPLOAD.
+ *  - Had praktikal dari Google: Apps Script hadkan panggilan UrlFetch
+ *    kepada 20,000 sehari (akaun Gmail percuma) dan setiap panggilan pula
+ *    — video yang sangat besar guna banyak panggilan. Jika kuota harian
+ *    habis, sambung semula keesokan hari; bahagian yang sudah naik kekal.
+ *  - Jika video terlalu besar dan gagal, muat naik video itu terus ke
+ *    folder Drive di atas secara manual, kemudian dalam app guna
+ *    "Tambah Pautan Video" — tampal pautan Drive, QR tetap dijana.
  * ============================================================================
  */
 const SHEET_ID = '1phacGb3KogkESBlKV5ZO4GwgGDAgb9o9LOKSLl_IiSA';
@@ -82,6 +90,7 @@ function doPost(e) {
     var body = JSON.parse(e.postData.contents || '{}');
     var action = body.action || '';
     if (action === 'initUpload') return json_(initUpload_(body));
+    if (action === 'resumeUpload') return json_(resumeUpload_(body));
     if (action === 'uploadChunk') return json_(uploadChunk_(body));
     if (action === 'listVideos') return json_(listVideos_(body.clientId));
     if (action === 'deleteVideo') return json_(deleteVideo_(body));
@@ -157,6 +166,25 @@ function initUpload_(b) {
   var sh = sheet_(TAB_UPLOAD, UPLOAD_HEADERS);
   sh.appendRow([uploadId, name, mime, size, totalChunks, 0, sessionUrl, 'memulakan', new Date().toISOString(), clientId]);
   return { ok: true, uploadId: uploadId, totalChunks: totalChunks, chunkSize: CHUNK_SIZE };
+}
+
+/** Cari sesi muat naik yang belum siap (nama + saiz + pemilik sama) untuk disambung. */
+function resumeUpload_(b) {
+  var name = String(b.name || '');
+  var size = Number(b.size || 0);
+  var clientId = String(b.clientId || '');
+  if (!name || !size) throw new Error('Nama atau saiz video tiada.');
+  var sh = sheet_(TAB_UPLOAD, UPLOAD_HEADERS);
+  var vals = sh.getDataRange().getValues();
+  for (var i = vals.length - 1; i >= 1; i--) {
+    if (String(vals[i][1]) === name && Number(vals[i][3]) === size && String(vals[i][9] || '') === clientId) {
+      var status = String(vals[i][7] || '');
+      if (status === 'memulakan' || status === 'memuat naik') {
+        return { ok: true, found: true, uploadId: String(vals[i][0]), received: Number(vals[i][5] || 0), totalChunks: Number(vals[i][4] || 0), chunkSize: CHUNK_SIZE };
+      }
+    }
+  }
+  return { ok: true, found: false };
 }
 
 /** Hantar satu bahagian (chunk) video ke sesi Drive. */
